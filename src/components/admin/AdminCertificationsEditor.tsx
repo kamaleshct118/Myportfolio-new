@@ -1,0 +1,277 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Save, Plus, Edit3, X, Trash2, Upload, Loader2, Award } from 'lucide-react';
+import { BlurFade } from '@/components/ui/blur-fade';
+import { DEVELOPER_INFO } from '@/data/portfolioData';
+
+interface Certification {
+  id: string;
+  title: string;
+  issuer: string;
+  date: string;
+  imageUrl: string;
+  credentialUrl: string;
+  context: string;
+}
+
+export function AdminCertificationsEditor() {
+  const [certifications, setCertifications] = useState<Certification[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+
+  const [editingCert, setEditingCert] = useState<Certification | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://qweedsdcbb-myportfolio-backend.hf.space";
+
+  useEffect(() => {
+    fetchCertifications();
+  }, []);
+
+  const fetchCertifications = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/cms/certifications`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.exists && data.data && data.data.certifications && data.data.certifications.length > 0) {
+          setCertifications(data.data.certifications);
+        } else {
+          setCertifications(DEVELOPER_INFO.certifications || []);
+        }
+      } else {
+        setCertifications(DEVELOPER_INFO.certifications || []);
+      }
+    } catch (e) {
+      console.error("Failed to load certifications data:", e);
+      setCertifications(DEVELOPER_INFO.certifications || []);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSaveAll = async (updatedCertifications: Certification[] = certifications) => {
+    setIsSaving(true);
+    try {
+      const token = sessionStorage.getItem("admin_token");
+      const response = await fetch(`${API_BASE_URL}/api/cms/certifications`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          data: { certifications: updatedCertifications }
+        })
+      });
+
+      if (!response.ok) throw new Error("Failed to save");
+      setCertifications(updatedCertifications);
+      setEditingCert(null);
+      setImageFile(null);
+    } catch (e) {
+      alert("Error saving certifications: " + e);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm("Are you sure you want to delete this certification?")) return;
+    const updated = certifications.filter(c => c.id !== id);
+    handleSaveAll(updated);
+  };
+
+  const handleOpenEdit = (cert?: Certification) => {
+    if (cert) {
+      setEditingCert({ ...cert });
+    } else {
+      setEditingCert({
+        id: Date.now().toString(),
+        title: "",
+        issuer: "",
+        date: "",
+        imageUrl: "",
+        credentialUrl: "",
+        context: ""
+      });
+    }
+    setImageFile(null);
+  };
+
+  const uploadMedia = async (file: File): Promise<string> => {
+    const token = sessionStorage.getItem("admin_token");
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch(`${API_BASE_URL}/api/cms/upload`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}` },
+      body: formData
+    });
+
+    if (!response.ok) throw new Error("Failed to upload image");
+    const data = await response.json();
+    return data.url;
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCert) return;
+    
+    setIsUploading(true);
+    let finalImageUrl = editingCert.imageUrl;
+    
+    try {
+      if (imageFile) {
+        finalImageUrl = await uploadMedia(imageFile);
+      }
+
+      const updatedCert = { ...editingCert, imageUrl: finalImageUrl };
+      
+      let newCerts = [...certifications];
+      const index = newCerts.findIndex(c => c.id === updatedCert.id);
+      
+      if (index >= 0) {
+        newCerts[index] = updatedCert;
+      } else {
+        newCerts.unshift(updatedCert);
+      }
+      
+      await handleSaveAll(newCerts);
+    } catch(err) {
+      alert("Error processing save: " + err);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  if (isLoading) return <div className="p-8 text-center text-muted-foreground"><Loader2 className="animate-spin size-8 mx-auto" /></div>;
+
+  return (
+    <div className="space-y-6">
+      <BlurFade delay={0.1}>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+              <Award className="size-8 text-primary" />
+              Certifications
+            </h2>
+            <p className="text-muted-foreground mt-2 text-lg">Manage credentials, degrees, and certificates.</p>
+          </div>
+          <Button onClick={() => handleOpenEdit()} className="rounded-xl shadow-md font-bold px-6 py-5">
+            <Plus size={18} className="mr-2" />
+            Add Certification
+          </Button>
+        </div>
+      </BlurFade>
+
+      <BlurFade delay={0.2}>
+        <div className="grid gap-4">
+          {certifications.map((cert) => (
+            <Card key={cert.id} className="skeuomorphism-card overflow-hidden">
+              <div className="flex flex-col md:flex-row p-4 gap-4 items-center">
+                {cert.imageUrl ? (
+                  <img src={cert.imageUrl} alt={cert.title} className="w-24 h-16 object-cover rounded shadow-sm border border-border" />
+                ) : (
+                  <div className="w-24 h-16 bg-muted/50 rounded flex items-center justify-center border border-dashed border-border/50 text-xs text-muted-foreground">No Image</div>
+                )}
+                
+                <div className="flex-1">
+                  <h4 className="font-bold text-lg">{cert.title}</h4>
+                  <p className="text-sm text-muted-foreground">{cert.issuer} • {cert.date}</p>
+                </div>
+                
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => handleOpenEdit(cert)}>
+                    <Edit3 size={14} className="mr-2" /> Edit
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => handleDelete(cert.id)} className="text-destructive hover:bg-destructive/10">
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
+          {certifications.length === 0 && (
+            <div className="p-10 text-center border-2 border-dashed border-border rounded-xl text-muted-foreground bg-muted/20">
+              <Award className="size-10 mx-auto mb-3 opacity-20" />
+              <p className="font-medium">No certifications added yet.</p>
+            </div>
+          )}
+        </div>
+      </BlurFade>
+
+      {/* Edit Modal */}
+      {editingCert && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md p-4 overflow-y-auto">
+          <Card className="w-full max-w-2xl skeuomorphism-card shadow-2xl relative my-auto animate-in fade-in zoom-in-95 duration-200">
+            <Button variant="ghost" size="icon" className="absolute top-4 right-4 rounded-full" onClick={() => setEditingCert(null)}>
+              <X size={18} />
+            </Button>
+            <CardHeader>
+              <CardTitle className="text-2xl font-bold flex items-center gap-2">
+                <Award className="text-primary" /> 
+                {certifications.some(c => c.id === editingCert.id) ? "Edit Certification" : "New Certification"}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleFormSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold">Title</label>
+                    <input required value={editingCert.title} onChange={e => setEditingCert({...editingCert, title: e.target.value})} placeholder="e.g. AWS Solutions Architect" className="w-full px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner outline-none focus:ring-2 focus:ring-primary" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold">Issuer / Authority</label>
+                    <input required value={editingCert.issuer} onChange={e => setEditingCert({...editingCert, issuer: e.target.value})} placeholder="e.g. Amazon Web Services" className="w-full px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner outline-none focus:ring-2 focus:ring-primary" />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold">Pursued Date</label>
+                    <input required value={editingCert.date} onChange={e => setEditingCert({...editingCert, date: e.target.value})} placeholder="e.g. October 2024" className="w-full px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner outline-none focus:ring-2 focus:ring-primary" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-semibold">Credential URL</label>
+                    <input type="url" value={editingCert.credentialUrl} onChange={e => setEditingCert({...editingCert, credentialUrl: e.target.value})} placeholder="https://..." className="w-full px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner outline-none focus:ring-2 focus:ring-primary" />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold">Certificate Image (Optional)</label>
+                  <div className="flex items-center gap-4">
+                    {editingCert.imageUrl && !imageFile && (
+                      <img src={editingCert.imageUrl} alt="Preview" className="w-20 h-14 object-cover rounded shadow border" />
+                    )}
+                    <label className="flex-1 cursor-pointer">
+                      <div className="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
+                        <Upload size={16} /> 
+                        <span className="text-sm font-medium">{imageFile ? imageFile.name : "Upload new image"}</span>
+                      </div>
+                      <input type="file" accept="image/*" className="hidden" onChange={e => {
+                        if (e.target.files && e.target.files[0]) setImageFile(e.target.files[0]);
+                      }} />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold">Context / Description (Markdown allowed)</label>
+                  <textarea required value={editingCert.context} onChange={e => setEditingCert({...editingCert, context: e.target.value})} placeholder="Describe what you learned, projects built..." className="w-full h-32 px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner outline-none focus:ring-2 focus:ring-primary resize-y font-mono text-sm" />
+                </div>
+
+                <Button type="submit" disabled={isUploading || isSaving} className="w-full py-6 rounded-xl font-bold text-[15px] shadow-md">
+                  {(isUploading || isSaving) ? <><Loader2 className="animate-spin mr-2" /> Saving...</> : "Save Certification"}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
