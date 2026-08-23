@@ -527,21 +527,59 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-3">
                   <label className="text-sm font-semibold text-foreground">Project Image (Optional)</label>
+                  
                   <div className="flex items-center gap-4">
                     {formImageUrl && !formImageFile && (
                       <img src={formImageUrl} alt="Preview" className="w-24 h-14 object-cover rounded shadow border border-border/50" />
                     )}
-                    <label className="flex-1 cursor-pointer">
-                      <div className="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-border/50 rounded-xl hover:bg-muted/30 transition-colors bg-background">
-                        <Upload size={16} className="text-muted-foreground" /> 
-                        <span className="text-sm font-medium text-muted-foreground">{formImageFile ? formImageFile.name : "Upload image or drag file"}</span>
+                    {formImageFile && (
+                      <img src={URL.createObjectURL(formImageFile)} alt="Preview" className="w-24 h-14 object-cover rounded shadow border border-border/50" />
+                    )}
+                    
+                    <div className="flex-1 space-y-3">
+                      {/* File Upload & Paste Area */}
+                      <label 
+                        className="block w-full cursor-pointer"
+                        onPaste={(e: React.ClipboardEvent) => {
+                          const items = e.clipboardData?.items;
+                          if (!items) return;
+                          for (let i = 0; i < items.length; i++) {
+                            if (items[i].type.indexOf('image') !== -1) {
+                              const file = items[i].getAsFile();
+                              if (file) setFormImageFile(file);
+                              break;
+                            }
+                          }
+                        }}
+                      >
+                        <div className="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-border/50 rounded-xl hover:bg-muted/30 transition-colors bg-background focus-within:ring-2 focus-within:ring-primary focus-within:border-primary outline-none" tabIndex={0}>
+                          <Upload size={16} className="text-muted-foreground" /> 
+                          <span className="text-sm font-medium text-muted-foreground">
+                            {formImageFile ? formImageFile.name : "Upload, drag, or Ctrl+V to paste image"}
+                          </span>
+                        </div>
+                        <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                          if (e.target.files && e.target.files[0]) setFormImageFile(e.target.files[0]);
+                        }} />
+                      </label>
+
+                      {/* URL Input Area */}
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">OR</span>
+                        <input 
+                          type="url" 
+                          value={formImageUrl} 
+                          onChange={(e) => {
+                            setFormImageUrl(e.target.value);
+                            setFormImageFile(null); // Clear file if URL is provided
+                          }} 
+                          placeholder="Provide a public image URL..." 
+                          className="flex-1 px-4 py-2 text-sm rounded-lg bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" 
+                        />
                       </div>
-                      <input type="file" accept="image/*" className="hidden" onChange={(e) => {
-                        if (e.target.files && e.target.files[0]) setFormImageFile(e.target.files[0]);
-                      }} />
-                    </label>
+                    </div>
                   </div>
                 </div>
 
