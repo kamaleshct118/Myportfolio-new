@@ -35,7 +35,7 @@ export function Dialog({ isOpen, onClose, title, description, children, classNam
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/30 backdrop-blur-md"
             onClick={onClose}
           />
 
@@ -78,7 +78,7 @@ export function Dialog({ isOpen, onClose, title, description, children, classNam
               }
               style={{ willChange: 'transform, opacity' }}
               className={cn(
-                'relative z-50 w-full max-h-[calc(100vh-2rem)] overflow-y-auto rounded-3xl border border-border bg-background/80 backdrop-blur-3xl p-6 text-foreground shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] sm:p-8',
+                'relative z-50 w-full max-h-[calc(100vh-2rem)] overflow-y-auto rounded-3xl border border-border bg-background p-6 text-foreground shadow-2xl sm:p-8',
                 className
               )}
             >

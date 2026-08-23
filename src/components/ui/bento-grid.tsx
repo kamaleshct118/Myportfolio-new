@@ -41,7 +41,7 @@ export const BentoCard = ({
   <div
     key={name}
     className={cn(
-      'group relative col-span-1 flex flex-col justify-between rounded-xl border skeuomorphism-card text-card-foreground p-6 transition-all duration-300 hover:border-primary/50 hover:shadow-[0_8px_30px_rgba(var(--primary),0.1)] h-full',
+      'group relative col-span-1 flex flex-col justify-between rounded-3xl border border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/5 backdrop-blur-3xl text-card-foreground p-6 transition-all duration-500 hover:-translate-y-1 hover:border-primary/50 hover:bg-white/90 dark:hover:bg-white/10 hover:shadow-[0_20px_60px_-15px_rgba(var(--primary),0.3)] dark:hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.4)] shadow-[0_8px_30px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] h-full overflow-hidden',
       className
     )}
   >

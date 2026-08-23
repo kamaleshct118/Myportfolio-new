@@ -77,7 +77,7 @@ export function SkillsSection() {
               const IconComp = category.title.includes("AI") ? Bot : Box;
               return (
                 <BlurFade key={category.title} delay={0.2 + catIdx * 0.1}>
-                  <Card className="h-full skeuomorphism-card transition-all duration-500 hover:shadow-[0_8px_30px_rgba(var(--primary),0.15)] hover:border-primary/50">
+                  <Card className="h-full border border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/5 backdrop-blur-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] rounded-3xl transition-all duration-500 hover:-translate-y-1 hover:bg-white/90 dark:hover:bg-white/10 hover:shadow-[0_20px_60px_-15px_rgba(var(--primary),0.3)] dark:hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.4)] hover:border-primary/50 relative overflow-hidden">
                     <CardHeader>
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">

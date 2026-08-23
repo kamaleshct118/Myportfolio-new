@@ -77,11 +77,11 @@ export function CertificationsSection() {
         <div className="space-y-12">
           {sortedCertifications.map((cert, index) => (
             <BlurFade key={cert.id} delay={0.15 + index * 0.1}>
-              <Card className="skeuomorphism-card overflow-hidden group">
+              <Card className="group overflow-hidden rounded-3xl border border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/5 backdrop-blur-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] transition-all duration-500 hover:-translate-y-1 hover:border-primary/50 hover:bg-white/90 dark:hover:bg-white/10 hover:shadow-[0_20px_60px_-15px_rgba(var(--primary),0.3)] dark:hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.4)]">
                 <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] md:gap-0">
                   
                   {/* Left Side: Media */}
-                  <div className="relative aspect-video md:aspect-auto md:h-full bg-muted/20 backdrop-blur-md border-b md:border-b-0 md:border-r border-border/50 overflow-hidden group/media cursor-pointer">
+                  <div className="relative aspect-video md:aspect-auto md:h-full bg-muted/20 border-b md:border-b-0 md:border-r border-border/50 overflow-hidden group/media cursor-pointer">
                     {/* Fluid Glassmorphism Overlay */}
                     <div className="absolute inset-0 z-20 bg-gradient-to-tr from-white/5 via-white/0 to-white/10 opacity-0 group-hover/media:opacity-100 transition-opacity duration-700 pointer-events-none mix-blend-overlay"></div>
                     

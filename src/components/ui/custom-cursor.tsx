@@ -62,7 +62,7 @@ export function CustomCursor() {
     <>
       {/* Outer Ring Tracker */}
       <motion.div
-        className="pointer-events-none fixed top-0 left-0 z-[9999] rounded-full border-[1.5px] border-primary/60 shadow-sm"
+        className="pointer-events-none fixed top-0 left-0 z-[9999] rounded-full border-[1.5px] border-primary/60 shadow-sm backdrop-blur-[2px]"
         animate={{
           x: mousePosition.x - (isHovering ? 24 : 16),
           y: mousePosition.y - (isHovering ? 24 : 16),

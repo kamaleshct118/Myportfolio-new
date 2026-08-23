@@ -29,7 +29,7 @@ export function BlurFade({
   blur = '12px',
 }: BlurFadeProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const inViewResult = useInView(ref, { once: false, margin: inViewMargin });
+  const inViewResult = useInView(ref, { once: true, margin: inViewMargin });
   // FIX: Make it track scroll by default, unless explicitly told not to.
   const isCurrentlyInView = inView ? inViewResult : true;
 

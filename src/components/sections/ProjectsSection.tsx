@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Github } from '@/components/ui/github-icon';
 import { Bot, Loader2, ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 interface ProjectsSectionProps {
   onAskAI: (project: Project) => void;
@@ -99,27 +100,37 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[1, 2, 3, 4].map((i) => (
-              <Card key={i} className="h-full flex flex-col skeuomorphism-card rounded-3xl overflow-hidden border-transparent bg-card shadow-sm">
-                <div className="aspect-[16/9] bg-muted/40 animate-pulse relative overflow-hidden">
-                  {/* Shimmer sweep effect */}
-                  <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-background/20 to-transparent" />
+              <Card key={i} className="h-full flex flex-col rounded-3xl overflow-hidden border-none bg-background/5 dark:bg-background/20 backdrop-blur-2xl shadow-none">
+                <div className="aspect-[16/9] bg-muted/20 relative overflow-hidden flex items-center justify-center">
+                  {/* Butter-Smooth GSAP-style Exploding Liquid Loader */}
+                  <motion.div
+                    className="absolute w-12 h-12 bg-primary/40 rounded-full blur-xl"
+                    animate={{ scale: [1, 3, 1], opacity: [0.8, 0, 0.8] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                  <motion.div
+                    className="absolute w-8 h-8 bg-foreground/20 rounded-full blur-md"
+                    animate={{ scale: [0.5, 1.5, 0.5], opacity: [0.5, 0.1, 0.5] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: "circInOut" }}
+                  />
+                  <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-background/10 to-transparent z-10" />
                 </div>
-                <div className="p-6 space-y-4">
-                  <div className="h-6 bg-muted/60 rounded-md w-1/3 animate-pulse" />
+                <div className="p-6 space-y-4 bg-muted/10 relative z-20">
+                  <div className="h-6 bg-muted/40 rounded-md w-1/3 animate-pulse" />
                   <div className="space-y-2">
-                    <div className="h-4 bg-muted/40 rounded w-full animate-pulse" />
-                    <div className="h-4 bg-muted/40 rounded w-5/6 animate-pulse" />
+                    <div className="h-4 bg-muted/30 rounded w-full animate-pulse" />
+                    <div className="h-4 bg-muted/30 rounded w-5/6 animate-pulse" />
                   </div>
                   <div className="flex gap-2 pt-2">
-                    <div className="h-6 bg-muted/50 rounded-full w-16 animate-pulse" />
-                    <div className="h-6 bg-muted/50 rounded-full w-20 animate-pulse" />
-                    <div className="h-6 bg-muted/50 rounded-full w-14 animate-pulse" />
+                    <div className="h-6 bg-muted/40 rounded-full w-16 animate-pulse" />
+                    <div className="h-6 bg-muted/40 rounded-full w-20 animate-pulse" />
+                    <div className="h-6 bg-muted/40 rounded-full w-14 animate-pulse" />
                   </div>
                   <div className="flex justify-between items-center pt-4">
-                    <div className="h-4 bg-muted/60 rounded w-24 animate-pulse" />
+                    <div className="h-4 bg-muted/40 rounded w-24 animate-pulse" />
                     <div className="flex gap-2">
-                      <div className="h-9 w-9 rounded-full bg-muted/60 animate-pulse" />
-                      <div className="h-9 w-9 rounded-full bg-muted/60 animate-pulse" />
+                      <div className="h-9 w-9 rounded-full bg-muted/40 animate-pulse" />
+                      <div className="h-9 w-9 rounded-full bg-muted/40 animate-pulse" />
                     </div>
                   </div>
                 </div>
@@ -153,20 +164,34 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredProjects.map((project, idx) => (
                   <BlurFade key={project.id} delay={0.2 + idx * 0.1}>
-                    <Card className="group h-full flex flex-col skeuomorphism-card rounded-3xl overflow-hidden border-transparent bg-card transition-all duration-500 md:hover:shadow-[0_12px_40px_rgba(var(--primary),0.12)] md:hover:border-primary/30">
-                      <div className="relative aspect-[16/9] overflow-hidden bg-muted/20 md:backdrop-blur-md">
-                        {/* Fluid Glassmorphism Overlay (Desktop only) */}
-                        <div className="hidden md:block absolute inset-0 z-20 bg-gradient-to-tr from-white/5 via-white/0 to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none mix-blend-overlay"></div>
+                    <Card className="group h-full flex flex-col rounded-3xl overflow-hidden border border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/5 backdrop-blur-3xl transition-all duration-500 hover:-translate-y-1 hover:bg-white/90 dark:hover:bg-white/10 hover:shadow-[0_20px_60px_-15px_rgba(var(--primary),0.3)] dark:hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.4)] shadow-[0_8px_30px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] hover:border-primary/40">
+                      <div className="relative aspect-[16/9] overflow-hidden bg-black/5 dark:bg-white/5">
+                        
+                        {/* Butter-Smooth Exploding Preloader */}
+                        <div className="absolute inset-0 z-0 flex items-center justify-center overflow-hidden">
+                          <motion.div
+                            className="absolute w-16 h-16 bg-primary/40 rounded-full blur-2xl"
+                            animate={{ scale: [1, 3.5, 1], opacity: [0.8, 0, 0.8] }}
+                            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                          />
+                        </div>
+
+                        {/* Liquid Glassmorphism Overlay */}
+                        <div className="hidden md:block absolute inset-0 z-20 bg-gradient-to-tr from-white/10 via-white/0 to-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none mix-blend-overlay"></div>
+                        
                         <img
                           src={project.imageUrl}
                           alt={project.title}
-                          className="relative z-10 object-cover w-full h-full md:grayscale-[15%] md:hover:grayscale-0 transform transition-all duration-[1200ms] ease-[cubic-bezier(0.25,1,0.5,1)] md:group-hover:scale-110 md:mix-blend-multiply dark:mix-blend-normal opacity-0"
+                          className="relative z-10 object-cover w-full h-full md:grayscale-[15%] md:hover:grayscale-0 transition-all duration-[1200ms] opacity-0"
+                          style={{ transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)', transform: 'scale(0.95)' }}
                           onLoad={(e) => {
-                            e.currentTarget.classList.remove('opacity-0');
-                            e.currentTarget.classList.add('opacity-100');
+                            e.currentTarget.style.opacity = '1';
+                            e.currentTarget.style.transform = 'scale(1)';
+                            const preloader = e.currentTarget.previousElementSibling?.previousElementSibling;
+                            if (preloader) preloader.classList.add('hidden');
                           }}
                         />
-                        <div className="absolute top-4 left-4 z-30 bg-background/95 md:bg-background/60 md:backdrop-blur-xl border border-white/10 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg text-foreground md:transition-transform md:duration-500 md:hover:scale-105">
+                        <div className="absolute top-4 left-4 z-30 bg-background/95 md:bg-background/80 border border-white/10 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg text-foreground md:transition-transform md:duration-500 md:hover:scale-105">
                           {project.category}
                         </div>
                       </div>

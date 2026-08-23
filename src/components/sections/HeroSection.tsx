@@ -198,15 +198,15 @@ export function HeroSection({ onOpenChat, onExploreProjects }: HeroSectionProps)
         </BlurFade>
 
         <BlurFade delay={0.5} className="w-full max-w-7xl 2xl:max-w-[1400px] mx-auto mt-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 md:p-8 rounded-2xl skeuomorphism-card w-full relative overflow-hidden">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 md:p-8 rounded-3xl border border-white/60 dark:border-white/10 bg-white/70 dark:bg-white/5 backdrop-blur-3xl shadow-[0_8px_30px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] w-full relative overflow-hidden transition-all duration-500 hover:shadow-[0_20px_60px_-15px_rgba(var(--primary),0.2)] hover:border-primary/30">
             {stats.map((stat: any, idx: number) => (
               <div key={idx} className="flex flex-col gap-2 md:gap-3 items-center justify-center p-2 relative group text-center">
                 {/* Vertical Divider for desktop */}
                 {idx !== 0 && (
                   <div className="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-px h-12 bg-border/50"></div>
                 )}
-                <div className={`w-full overflow-hidden flex items-center ${stat.value.length > 7 ? 'justify-start [mask-image:linear-gradient(to_right,rgba(0,0,0,0),rgba(0,0,0,1)_15%,rgba(0,0,0,1)_85%,rgba(0,0,0,0))] [-webkit-mask-image:linear-gradient(to_right,rgba(0,0,0,0),rgba(0,0,0,1)_15%,rgba(0,0,0,1)_85%,rgba(0,0,0,0))]' : 'justify-center'}`}>
-                  <div className={`font-heading text-lg md:text-xl lg:text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary whitespace-nowrap ${stat.value.length > 7 ? 'animate-marquee' : ''}`}>
+                <div className={`w-full overflow-hidden flex items-center ${stat.value.length > 7 ? 'justify-start [mask-image:linear-gradient(to_right,rgba(0,0,0,0),rgba(0,0,0,1)_5%,rgba(0,0,0,1)_95%,rgba(0,0,0,0))] [-webkit-mask-image:linear-gradient(to_right,rgba(0,0,0,0),rgba(0,0,0,1)_5%,rgba(0,0,0,1)_95%,rgba(0,0,0,0))]' : 'justify-center'}`}>
+                  <div className={`font-heading text-lg md:text-xl lg:text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary whitespace-nowrap ${stat.value.length > 7 ? 'animate-[marquee_15s_linear_infinite]' : ''}`}>
                     <span className={stat.value.length > 7 ? 'pr-12' : ''}>{stat.value}</span>
                     {stat.value.length > 7 && <span className="pr-12">{stat.value}</span>}
                   </div>
