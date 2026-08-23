@@ -44,30 +44,30 @@ export function Dialog({ isOpen, onClose, title, description, children, classNam
             <motion.div
               initial={
                 animationType === 'slide-right' 
-                  ? { opacity: 0, x: 100, filter: "blur(10px)" } 
+                  ? { opacity: 0, x: 100 } 
                   : animationType === 'slide-up'
-                  ? { opacity: 0, y: 100, filter: "blur(10px)" }
+                  ? { opacity: 0, y: 100 }
                   : animationType === 'slide-down'
-                  ? { opacity: 0, y: -200, scale: 0.8, filter: "blur(15px)" }
-                  : { opacity: 0, scale: 0.9, y: 40, rotateX: -15, filter: "blur(12px)" }
+                  ? { opacity: 0, y: -200, scale: 0.8 }
+                  : { opacity: 0, scale: 0.9, y: 40, rotateX: -15 }
               }
               animate={
                 animationType === 'slide-right' 
-                  ? { opacity: 1, x: 0, filter: "blur(0px)" } 
+                  ? { opacity: 1, x: 0 } 
                   : animationType === 'slide-up'
-                  ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                  ? { opacity: 1, y: 0 }
                   : animationType === 'slide-down'
-                  ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
-                  : { opacity: 1, scale: 1, y: 0, rotateX: 0, filter: "blur(0px)" }
+                  ? { opacity: 1, y: 0, scale: 1 }
+                  : { opacity: 1, scale: 1, y: 0, rotateX: 0 }
               }
               exit={
                 animationType === 'slide-right' 
-                  ? { opacity: 0, x: 80, filter: "blur(8px)" } 
+                  ? { opacity: 0, x: 80 } 
                   : animationType === 'slide-up'
-                  ? { opacity: 0, y: 80, filter: "blur(8px)" }
+                  ? { opacity: 0, y: 80 }
                   : animationType === 'slide-down'
-                  ? { opacity: 0, y: -150, scale: 0.9, filter: "blur(10px)" }
-                  : { opacity: 0, scale: 0.95, y: -20, rotateX: 10, filter: "blur(8px)" }
+                  ? { opacity: 0, y: -150, scale: 0.9 }
+                  : { opacity: 0, scale: 0.95, y: -20, rotateX: 10 }
               }
               transition={
                 animationType === 'slide-down'
@@ -76,6 +76,7 @@ export function Dialog({ isOpen, onClose, title, description, children, classNam
                   ? { type: "spring", damping: 25, stiffness: 300, mass: 0.8 }
                   : { type: "spring", duration: 0.7, bounce: 0.25 }
               }
+              style={{ willChange: 'transform, opacity' }}
               className={cn(
                 'relative z-50 w-full max-h-[calc(100vh-2rem)] overflow-y-auto rounded-3xl border border-border bg-background/80 backdrop-blur-3xl p-6 text-foreground shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] sm:p-8',
                 className

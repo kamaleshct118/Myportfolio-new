@@ -47,6 +47,25 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
             architectureNotes: `Designed as a production-grade system, ${p.title} utilizes ${p.tags && p.tags.length > 0 ? p.tags.join(', ') : 'a modern technology stack'} to ensure scalable, high-fidelity performance and reliable data orchestration.`,
             featured: true,
           }));
+
+          // Apply custom order from Admin Dashboard if it exists
+          const savedOrder = localStorage.getItem('portfolio_project_order');
+          if (savedOrder) {
+            try {
+              const orderIds = JSON.parse(savedOrder);
+              transformed.sort((a: any, b: any) => {
+                const posA = orderIds.indexOf(a.id);
+                const posB = orderIds.indexOf(b.id);
+                if (posA === -1 && posB === -1) return 0;
+                if (posA === -1) return 1; // Push new/unordered projects to the end
+                if (posB === -1) return -1;
+                return posA - posB;
+              });
+            } catch (e) {
+              console.error("Failed to parse project order", e);
+            }
+          }
+
           setProjects(transformed);
         }
       } catch (err) {
@@ -67,7 +86,7 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
 
   return (
     <section id="projects" className="py-24 bg-muted/30 border-t border-border">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <BlurFade delay={0.1}>
           <div className="mb-8">
             <h2 className="text-3xl font-bold tracking-tight mb-4">Selected Work</h2>
@@ -109,21 +128,20 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredProjects.map((project, idx) => (
                   <BlurFade key={project.id} delay={0.2 + idx * 0.1}>
-                    <Card className="group h-full flex flex-col skeuomorphism-card rounded-3xl overflow-hidden border-transparent bg-card transition-all duration-500 hover:shadow-[0_12px_40px_rgba(var(--primary),0.12)] hover:border-primary/30">
-                      <div className="relative aspect-[16/9] overflow-hidden bg-muted/20 backdrop-blur-md">
-                        {/* Fluid Glassmorphism Overlay */}
-                        <div className="absolute inset-0 z-20 bg-gradient-to-tr from-white/5 via-white/0 to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none mix-blend-overlay"></div>
-                        <div className="absolute inset-0 animate-pulse bg-primary/5" />
+                    <Card className="group h-full flex flex-col skeuomorphism-card rounded-3xl overflow-hidden border-transparent bg-card transition-all duration-500 md:hover:shadow-[0_12px_40px_rgba(var(--primary),0.12)] md:hover:border-primary/30">
+                      <div className="relative aspect-[16/9] overflow-hidden bg-muted/20 md:backdrop-blur-md">
+                        {/* Fluid Glassmorphism Overlay (Desktop only) */}
+                        <div className="hidden md:block absolute inset-0 z-20 bg-gradient-to-tr from-white/5 via-white/0 to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none mix-blend-overlay"></div>
                         <img
                           src={project.imageUrl}
                           alt={project.title}
-                          className="relative z-10 object-cover w-full h-full grayscale-[15%] hover:grayscale-0 transform transition-all duration-[1200ms] ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:scale-110 mix-blend-multiply dark:mix-blend-normal opacity-0"
+                          className="relative z-10 object-cover w-full h-full md:grayscale-[15%] md:hover:grayscale-0 transform transition-all duration-[1200ms] ease-[cubic-bezier(0.25,1,0.5,1)] md:group-hover:scale-110 md:mix-blend-multiply dark:mix-blend-normal opacity-0"
                           onLoad={(e) => {
                             e.currentTarget.classList.remove('opacity-0');
                             e.currentTarget.classList.add('opacity-100');
                           }}
                         />
-                        <div className="absolute top-4 left-4 z-30 bg-background/60 backdrop-blur-xl border border-white/10 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg text-foreground transition-transform duration-500 hover:scale-105">
+                        <div className="absolute top-4 left-4 z-30 bg-background/95 md:bg-background/60 md:backdrop-blur-xl border border-white/10 text-xs font-bold px-3 py-1.5 rounded-full shadow-lg text-foreground md:transition-transform md:duration-500 md:hover:scale-105">
                           {project.category}
                         </div>
                       </div>

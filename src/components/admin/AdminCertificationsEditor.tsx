@@ -172,20 +172,24 @@ export function AdminCertificationsEditor() {
         <div className="grid gap-4">
           {certifications.map((cert) => (
             <Card key={cert.id} className="skeuomorphism-card overflow-hidden">
-              <div className="flex flex-col md:flex-row p-4 gap-4 items-center">
+              <div className="flex flex-col sm:flex-row p-4 gap-4 items-start sm:items-center">
                 {cert.imageUrl ? (
-                  <img src={cert.imageUrl} alt={cert.title} className="w-24 h-16 object-cover rounded shadow-sm border border-border" />
+                  <img src={cert.imageUrl} alt={cert.title} className="w-full sm:w-24 h-32 sm:h-16 object-cover rounded shadow-sm border border-border shrink-0" />
                 ) : (
-                  <div className="w-24 h-16 bg-muted/50 rounded flex items-center justify-center border border-dashed border-border/50 text-xs text-muted-foreground">No Image</div>
+                  <div className="w-full sm:w-24 h-32 sm:h-16 bg-muted/50 rounded flex items-center justify-center border border-dashed border-border/50 text-xs text-muted-foreground shrink-0">No Image</div>
                 )}
                 
-                <div className="flex-1">
-                  <h4 className="font-bold text-lg">{cert.title}</h4>
-                  <p className="text-sm text-muted-foreground">{cert.issuer} • {cert.date}</p>
+                <div className="flex-1 w-full min-w-0">
+                  <h4 className="font-bold text-lg leading-tight mb-2 sm:mb-1 truncate">{cert.title}</h4>
+                  <div className="text-sm text-muted-foreground flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                    <span className="font-medium text-foreground/80 truncate">{cert.issuer}</span>
+                    <span className="hidden sm:inline text-border">•</span>
+                    <span className="bg-muted px-2 py-0.5 rounded-md text-xs font-mono border border-border/50 w-fit">{cert.date}</span>
+                  </div>
                 </div>
                 
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => handleOpenEdit(cert)}>
+                <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0 shrink-0">
+                  <Button variant="outline" size="sm" onClick={() => handleOpenEdit(cert)} className="flex-1 sm:flex-none">
                     <Edit3 size={14} className="mr-2" /> Edit
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => handleDelete(cert.id)} className="text-destructive hover:bg-destructive/10">

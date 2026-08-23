@@ -41,24 +41,24 @@
     /* Light Theme (Vintage Cream & Terracotta) */
     --background: 40 33% 96%;
     --foreground: 24 15% 25%;
-    --card: 40 40% 98%;
+    --card: 40 50% 99%; /* Lighter than background for depth */
     --card-foreground: 24 15% 25%;
-    --popover: 40 40% 98%;
+    --popover: 40 50% 99%;
     --popover-foreground: 24 15% 25%;
-    --primary: 15 35% 45%;
+    --primary: 15 45% 50%; /* Vibrant Terracotta */
     --primary-foreground: 40 33% 96%;
-    --secondary: 40 20% 85%;
+    --secondary: 40 25% 90%;
     --secondary-foreground: 24 15% 25%;
-    --muted: 40 15% 90%;
+    --muted: 40 20% 90%;
     --muted-foreground: 24 10% 45%;
-    --accent: 40 40% 75%;
+    --accent: 40 40% 85%;
     --accent-foreground: 24 15% 25%;
-    --destructive: 0 50% 50%;
+    --destructive: 0 70% 50%;
     --destructive-foreground: 40 33% 96%;
-    --border: 40 20% 85%;
+    --border: 40 20% 85%; /* Distinct border */
     --input: 40 20% 85%;
-    --ring: 15 35% 45%;
-    --radius: 0.5rem;
+    --ring: 15 45% 50%;
+    --radius: 0.75rem;
 
     /* Emil Kowalski Custom Easings */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -67,25 +67,25 @@
   }
 
   .dark {
-    /* Professional Dark Theme (Slate/FinTech Standard) */
-    --background: 222.2 84% 4.9%;
+    /* Professional Dark Theme (Deep FinTech Slate) */
+    --background: 222.2 60% 4%; /* Deepest slate */
     --foreground: 210 40% 98%;
-    --card: 222.2 47.4% 11.2%;
+    --card: 222.2 40% 9%; /* Distinctly elevated slate */
     --card-foreground: 210 40% 98%;
-    --popover: 222.2 47.4% 11.2%;
+    --popover: 222.2 40% 9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 210 100% 60%;
+    --primary: 210 100% 60%; /* Electric Blue */
     --primary-foreground: 222.2 47.4% 1.2%;
-    --secondary: 217.2 32.6% 17.5%;
+    --secondary: 217.2 30% 16%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
+    --muted: 217.2 30% 16%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217.2 30% 20%;
     --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 70% 40%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
+    --border: 217.2 30% 22%; /* Clear distinguishing border */
+    --input: 217.2 30% 22%;
     --ring: 210 100% 60%;
   }
 }
@@ -93,6 +93,14 @@
 @layer base {
   * {
     border-color: hsl(var(--border));
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  html, body {
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
   body {
     background-color: hsl(var(--background));
@@ -127,15 +135,15 @@
 
 @layer utilities {
   .glassmorphism {
-    @apply bg-white/5 dark:bg-black/10 backdrop-blur-[32px] backdrop-saturate-[150%] border border-white/20 dark:border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.04)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.2)];
+    @apply bg-white/50 dark:bg-white/5 backdrop-blur-[32px] backdrop-saturate-[150%] border border-white/40 dark:border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.04)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)];
   }
 
   .neumorphism {
-    @apply bg-background border border-transparent shadow-[4px_4px_10px_rgba(0,0,0,0.05)] dark:shadow-[4px_4px_10px_rgba(0,0,0,0.3)];
+    @apply bg-background border border-transparent shadow-[4px_4px_15px_rgba(0,0,0,0.05),-4px_-4px_15px_rgba(255,255,255,0.8)] dark:shadow-[4px_4px_15px_rgba(0,0,0,0.4),-4px_-4px_15px_rgba(255,255,255,0.02)];
   }
 
   .skeuomorphism-card {
-    @apply bg-white/10 dark:bg-black/20 backdrop-blur-[40px] backdrop-saturate-[180%] border border-white/30 dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,0.4)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.1)];
+    @apply bg-white/40 dark:bg-white/5 backdrop-blur-[40px] backdrop-saturate-[180%] border border-white/50 dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.6)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.15)];
     transition: transform 250ms var(--ease-out), filter 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
     transform-style: preserve-3d;
   }

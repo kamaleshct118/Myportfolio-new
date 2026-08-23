@@ -21,20 +21,30 @@ export function BlurFade({
   children,
   className,
   variant,
-  duration = 0.4,
+  duration = 0.6,
   delay = 0,
-  yOffset = 6,
-  inView = false,
-  inViewMargin = '-50px',
-  blur = '6px',
+  yOffset = 20,
+  inView = true,
+  inViewMargin = '0px',
+  blur = '12px',
 }: BlurFadeProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const inViewResult = useInView(ref, { once: true, margin: inViewMargin });
-  const isCurrentlyInView = !inView || inViewResult;
+  const inViewResult = useInView(ref, { once: false, margin: inViewMargin });
+  // FIX: Make it track scroll by default, unless explicitly told not to.
+  const isCurrentlyInView = inView ? inViewResult : true;
 
+  // Apple-style Divergence/Convergence (Optimized for Mobile Performance)
   const defaultVariants = {
-    hidden: { y: yOffset, opacity: 0, filter: `blur(${blur})` },
-    visible: { y: -yOffset, opacity: 1, filter: 'blur(0px)' },
+    hidden: { 
+      y: yOffset,
+      opacity: 0, 
+      scale: 0.95,
+    },
+    visible: { 
+      y: 0, 
+      opacity: 1, 
+      scale: 1,
+    },
   };
 
   const combinedVariants = variant || defaultVariants;
@@ -48,11 +58,13 @@ export function BlurFade({
         exit="hidden"
         variants={combinedVariants}
         transition={{
-          delay: 0.04 + delay,
-          duration,
+          delay: delay,
+          type: 'tween',
           ease: 'easeOut',
+          duration: 0.4,
         }}
         className={cn(className)}
+        style={{ willChange: 'transform, opacity' }}
       >
         {children}
       </motion.div>

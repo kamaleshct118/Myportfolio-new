@@ -197,7 +197,7 @@ export function HeroSection({ onOpenChat, onExploreProjects }: HeroSectionProps)
           </div>
         </BlurFade>
 
-        <BlurFade delay={0.5} className="w-full max-w-6xl mx-auto mt-8">
+        <BlurFade delay={0.5} className="w-full max-w-7xl 2xl:max-w-[1400px] mx-auto mt-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 md:p-8 rounded-2xl skeuomorphism-card w-full relative overflow-hidden">
             {stats.map((stat: any, idx: number) => (
               <div key={idx} className="flex flex-col gap-2 md:gap-3 items-center justify-center p-2 relative group text-center">

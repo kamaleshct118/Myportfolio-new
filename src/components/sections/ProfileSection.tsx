@@ -62,7 +62,7 @@ export function ProfileSection() {
 
   return (
     <section id="profile" className="py-24 bg-muted/30 border-t border-border">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[1400px] px-4 sm:px-6 lg:px-8">
 
         <BlurFade delay={0.1}>
           <div className="mb-12 max-w-2xl">

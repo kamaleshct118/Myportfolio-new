@@ -4,8 +4,25 @@ import { motion } from 'framer-motion';
 export function CustomCursor() {
   const [mousePosition, setMousePosition] = useState({ x: -100, y: -100 });
   const [isHovering, setIsHovering] = useState(false);
+  const [isMouseActive, setIsMouseActive] = useState(false);
 
   useEffect(() => {
+    // Better detection: only show custom cursor if they actually move a real mouse
+    const style = document.createElement('style');
+    const enableCursor = () => {
+      // Phones fire fake "mousemove" events when you tap. This ignores them.
+      if (!window.matchMedia('(pointer: fine)').matches) return;
+      
+      setIsMouseActive(true);
+      document.documentElement.classList.add('hide-cursor');
+      style.innerHTML = `
+        * { cursor: none !important; }
+      `;
+      document.head.appendChild(style);
+      window.removeEventListener('mousemove', enableCursor);
+    };
+    window.addEventListener('mousemove', enableCursor);
+
     const updateMousePosition = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
     };
@@ -29,19 +46,17 @@ export function CustomCursor() {
     window.addEventListener('mousemove', updateMousePosition);
     window.addEventListener('mouseover', handleMouseOver);
 
-    document.documentElement.classList.add('hide-cursor');
-    const style = document.createElement('style');
-    style.innerHTML = `
-      * { cursor: none !important; }
-    `;
-    document.head.appendChild(style);
-
     return () => {
       window.removeEventListener('mousemove', updateMousePosition);
       window.removeEventListener('mouseover', handleMouseOver);
-      document.head.removeChild(style);
+      window.removeEventListener('mousemove', enableCursor);
+      if (document.head.contains(style)) {
+        document.head.removeChild(style);
+      }
     };
   }, []);
+
+  if (!isMouseActive) return null;
 
   return (
     <>

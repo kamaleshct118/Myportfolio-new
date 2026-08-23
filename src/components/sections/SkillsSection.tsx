@@ -41,7 +41,7 @@ export function SkillsSection() {
 
   return (
     <section id="skills" className="py-24 bg-background">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl 2xl:max-w-[1400px] px-4 sm:px-6 lg:px-8">
 
         <BlurFade delay={0.1}>
           <div className="mb-8 max-w-2xl">

@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Plus, Trash2, Edit3, Loader2, Upload, Key, X, LogOut, Database, Server, LayoutTemplate, LayoutGrid, FolderGit2, FileText, Award } from 'lucide-react';
+import { Plus, Trash2, Edit3, Loader2, Upload, Key, X, LogOut, Database, Server, LayoutTemplate, LayoutGrid, FolderGit2, FileText, Award, GripVertical } from 'lucide-react';
 import { AdminHeroEditor } from './AdminHeroEditor';
 import { AdminArchitectureEditor } from './AdminArchitectureEditor';
 import { AdminCertificationsEditor } from './AdminCertificationsEditor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BlurFade } from '@/components/ui/blur-fade';
+import { Reorder } from 'framer-motion';
 
 type ProcessingState = "Uploading File" | "Generating Summary" | "Chunking Content" | "Generating Embeddings" | "Saving to Vector DB" | "RAG Processing Complete" | "Error" | "Skipping RAG (Using cached index)" | null;
 
@@ -314,26 +315,26 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 lg:gap-12">
         
         {/* CMS Sidebar Navigation */}
-        <div className="w-full md:w-64 shrink-0 space-y-6 md:sticky md:top-24 h-fit">
+        <div className="w-full md:w-64 shrink-0 space-y-4 md:space-y-6 md:sticky md:top-24 h-fit">
           <div className="flex items-center justify-between md:justify-start gap-3 px-2">
             <h3 className="font-heading text-xl font-bold text-foreground">CMS Engine</h3>
           </div>
           
-          <nav className="space-y-2">
-            <button onClick={() => setActiveTab('knowledge')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center gap-3 ${activeTab === 'knowledge' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
-              <FileText size={18} /> Resume RAG
+          <nav className="flex overflow-x-auto pb-2 md:pb-0 md:flex-col gap-2 md:gap-2 -mx-4 px-4 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <button onClick={() => setActiveTab('knowledge')} className={`whitespace-nowrap md:w-full text-left px-4 py-2 md:py-3 rounded-xl transition-all flex items-center gap-2 md:gap-3 shrink-0 ${activeTab === 'knowledge' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground bg-muted/30 md:bg-transparent hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
+              <FileText size={16} className="md:w-[18px] md:h-[18px]" /> Resume
             </button>
-            <button onClick={() => setActiveTab('hero')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center gap-3 ${activeTab === 'hero' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
-              <LayoutTemplate size={18} /> Hero Section
+            <button onClick={() => setActiveTab('hero')} className={`whitespace-nowrap md:w-full text-left px-4 py-2 md:py-3 rounded-xl transition-all flex items-center gap-2 md:gap-3 shrink-0 ${activeTab === 'hero' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground bg-muted/30 md:bg-transparent hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
+              <LayoutTemplate size={16} className="md:w-[18px] md:h-[18px]" /> Hero
             </button>
-            <button onClick={() => setActiveTab('architecture')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center gap-3 ${activeTab === 'architecture' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
-              <LayoutGrid size={18} /> Architecture
+            <button onClick={() => setActiveTab('architecture')} className={`whitespace-nowrap md:w-full text-left px-4 py-2 md:py-3 rounded-xl transition-all flex items-center gap-2 md:gap-3 shrink-0 ${activeTab === 'architecture' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground bg-muted/30 md:bg-transparent hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
+              <LayoutGrid size={16} className="md:w-[18px] md:h-[18px]" /> Architecture
             </button>
-            <button onClick={() => setActiveTab('projects')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center gap-3 ${activeTab === 'projects' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
-              <FolderGit2 size={18} /> Projects
+            <button onClick={() => setActiveTab('projects')} className={`whitespace-nowrap md:w-full text-left px-4 py-2 md:py-3 rounded-xl transition-all flex items-center gap-2 md:gap-3 shrink-0 ${activeTab === 'projects' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground bg-muted/30 md:bg-transparent hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
+              <FolderGit2 size={16} className="md:w-[18px] md:h-[18px]" /> Projects
             </button>
-            <button onClick={() => setActiveTab('certifications')} className={`w-full text-left px-4 py-3 rounded-xl transition-all flex items-center gap-3 ${activeTab === 'certifications' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
-              <Award size={18} /> Certifications
+            <button onClick={() => setActiveTab('certifications')} className={`whitespace-nowrap md:w-full text-left px-4 py-2 md:py-3 rounded-xl transition-all flex items-center gap-2 md:gap-3 shrink-0 ${activeTab === 'certifications' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground bg-muted/30 md:bg-transparent hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
+              <Award size={16} className="md:w-[18px] md:h-[18px]" /> Certifications
             </button>
           </nav>
         </div>
@@ -437,24 +438,45 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
             </CardHeader>
             <CardContent>
               {projects.length > 0 ? (
-                <div className="space-y-3">
+                <Reorder.Group 
+                  axis="y" 
+                  values={projects} 
+                  onReorder={(newOrder) => {
+                    setProjects(newOrder);
+                    const orderedIds = newOrder.map((p: any) => p.id.toString());
+                    localStorage.setItem('portfolio_project_order', JSON.stringify(orderedIds));
+                  }} 
+                  className="space-y-3 relative"
+                >
                   {projects.map((proj: any) => (
-                    <div key={proj.id} className="p-5 bg-background border border-border shadow-sm rounded-xl flex items-center justify-between hover:border-primary/50 transition-colors group">
-                      <div>
-                        <div className="font-bold text-foreground text-lg">{proj.title}</div>
-                        <div className="text-xs text-muted-foreground font-mono mt-1.5 px-2 py-0.5 bg-muted rounded-md inline-block">NS: {proj.namespace}</div>
+                    <Reorder.Item key={proj.id} value={proj} className="p-3 sm:p-5 bg-card border border-border shadow-sm rounded-xl flex items-center justify-between hover:border-primary/50 transition-colors group cursor-grab active:cursor-grabbing gap-2">
+                      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                        <GripVertical className="text-muted-foreground/30 group-hover:text-muted-foreground/70 transition-colors size-5 shrink-0" />
+                        
+                        <div className="hidden sm:block relative w-24 h-14 rounded-md overflow-hidden bg-muted/50 border border-border/50 shrink-0 shadow-sm">
+                          {proj.image_path ? (
+                            <img src={proj.image_path} alt={proj.title} className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[10px] text-muted-foreground uppercase font-mono tracking-tighter">No Img</div>
+                          )}
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="font-bold text-foreground text-sm sm:text-lg leading-tight mb-1 truncate">{proj.title}</div>
+                          <div className="text-[10px] sm:text-[11px] text-muted-foreground font-mono px-1.5 sm:px-2 py-0.5 bg-muted rounded-md inline-block border border-border/50 truncate max-w-full">NS: {proj.namespace}</div>
+                        </div>
                       </div>
-                      <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button variant="secondary" size="icon" onClick={() => openEditProject(proj)} className="rounded-lg h-9 w-9">
-                          <Edit3 size={15}/>
+                      <div className="flex gap-1.5 sm:gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
+                        <Button variant="secondary" size="icon" onClick={() => openEditProject(proj)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9">
+                          <Edit3 size={14}/>
                         </Button>
-                        <Button variant="destructive" size="icon" onClick={() => handleDeleteProject(proj.id)} className="rounded-lg h-9 w-9 shadow-md">
-                          <Trash2 size={15}/>
+                        <Button variant="destructive" size="icon" onClick={() => handleDeleteProject(proj.id)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9 shadow-md">
+                          <Trash2 size={14}/>
                         </Button>
                       </div>
-                    </div>
+                    </Reorder.Item>
                   ))}
-                </div>
+                </Reorder.Group>
               ) : (
                 <div className="p-10 text-center border-2 border-dashed border-border rounded-xl text-muted-foreground bg-muted/20">
                   <Database className="size-10 mx-auto mb-3 opacity-20" />
