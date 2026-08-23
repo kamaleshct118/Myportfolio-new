@@ -62,7 +62,7 @@ export function CustomCursor() {
     <>
       {/* Outer Ring Tracker */}
       <motion.div
-        className="pointer-events-none fixed top-0 left-0 z-[9999] rounded-full border-[1.5px] border-primary/60 backdrop-blur-[2px]"
+        className="pointer-events-none fixed top-0 left-0 z-[9999] rounded-full border-[1.5px] border-primary/60 shadow-sm"
         animate={{
           x: mousePosition.x - (isHovering ? 24 : 16),
           y: mousePosition.y - (isHovering ? 24 : 16),
@@ -90,9 +90,10 @@ export function CustomCursor() {
           scale: isHovering ? 0 : 1,
         }}
         transition={{
-          type: 'tween',
-          ease: 'backOut',
-          duration: 0.15,
+          x: { type: "tween", duration: 0 },
+          y: { type: "tween", duration: 0 },
+          opacity: { duration: 0.15 },
+          scale: { type: "tween", ease: "backOut", duration: 0.15 }
         }}
       />
     </>
