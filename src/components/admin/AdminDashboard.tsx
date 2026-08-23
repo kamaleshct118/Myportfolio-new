@@ -50,7 +50,27 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
       const res = await fetch(`${API_BASE_URL}/api/projects`);
       if (res.ok) {
         const data = await res.json();
-        setProjects(data.projects || []);
+        const fetchedProjects = data.projects || [];
+        
+        // Apply custom order from localStorage on initial load
+        const savedOrder = localStorage.getItem('portfolio_project_order');
+        if (savedOrder) {
+          try {
+            const orderIds = JSON.parse(savedOrder);
+            fetchedProjects.sort((a: any, b: any) => {
+              const posA = orderIds.indexOf(a.id.toString());
+              const posB = orderIds.indexOf(b.id.toString());
+              if (posA === -1 && posB === -1) return 0;
+              if (posA === -1) return 1; // Push new/unordered projects to the end
+              if (posB === -1) return -1;
+              return posA - posB;
+            });
+          } catch (e) {
+            console.error("Failed to parse project order", e);
+          }
+        }
+        
+        setProjects(fetchedProjects);
       }
     } catch (e) {
       console.error(e);
