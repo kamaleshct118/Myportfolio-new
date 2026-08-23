@@ -25,7 +25,7 @@ export function Footer() {
               </span>
             </a>
             <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
-              AI-Native Software Engineer focused on Retrieval-Augmented Generation architectures, multi-agent frameworks, and vector search systems.
+              Driven by endless curiosity to build the next generation of intelligent systems. Specializing in enterprise-grade RAG pipelines, autonomous AI agents, and pushing the frontiers of machine reasoning.
             </p>
             <div className="flex items-center gap-4 pt-2">
               <a
