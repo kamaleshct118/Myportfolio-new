@@ -592,8 +592,8 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                   <Button type="submit" disabled={isProcessing} className="w-full py-6 rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95">
                     {isProcessing ? (
                       <div className="flex items-center justify-center gap-2">
-                        <Loader2 size={18} className="animate-spin text-primary" />
-                        <span className="text-muted-foreground">{processingState || "Pipeline Running..."}</span>
+                        <Loader2 size={18} className="animate-spin" />
+                        <span>{processingState || "Pipeline Running..."}</span>
                       </div>
                     ) : "Run Ingestion Pipeline & Save"}
                   </Button>
