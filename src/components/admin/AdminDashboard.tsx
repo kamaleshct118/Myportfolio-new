@@ -528,6 +528,24 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">Project Image (Optional)</label>
+                  <div className="flex items-center gap-4">
+                    {formImageUrl && !formImageFile && (
+                      <img src={formImageUrl} alt="Preview" className="w-24 h-14 object-cover rounded shadow border border-border/50" />
+                    )}
+                    <label className="flex-1 cursor-pointer">
+                      <div className="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-border/50 rounded-xl hover:bg-muted/30 transition-colors bg-background">
+                        <Upload size={16} className="text-muted-foreground" /> 
+                        <span className="text-sm font-medium text-muted-foreground">{formImageFile ? formImageFile.name : "Upload image or drag file"}</span>
+                      </div>
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => {
+                        if (e.target.files && e.target.files[0]) setFormImageFile(e.target.files[0]);
+                      }} />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
                   <label className="text-sm font-semibold text-foreground">Architecture Context (README / Markdown)</label>
                   <textarea required={!editingProject} value={formReadmeText} onChange={(e) => setFormReadmeText(e.target.value)} placeholder="Paste the technical README here..." className="w-full h-64 px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all font-mono text-sm leading-relaxed resize-y" />
                 </div>
