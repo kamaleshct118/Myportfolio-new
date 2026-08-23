@@ -125,4 +125,33 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 
 // Dummy PROJECTS_DATA has been removed. Projects are now fetched dynamically from the backend vector database (Supabase).
 
+export const LOCAL_PROJECTS: Project[] = [
+  {
+    id: "local-aurum",
+    title: "Aurum AI Jewellery Recommender",
+    category: "AI",
+    description: "An end-to-end multimodal jewellery recommender system powered by OpenAI CLIP, Gemini 2.5 Flash, and FAISS for visual similarity search and intent normalization.",
+    longDescription: "Aurum is an end-to-end, production-grade multimodal jewellery recommender system powered by OpenAI CLIP, Google Gemini 2.5 Flash, and FAISS (Facebook AI Similarity Search). It enables instant visual similarity search, text query intent normalization, hand-drawn sketch parsing, and dynamic category constraint filtering across retail luxury product catalogs.",
+    imageUrl: "/assets/projects/aurum.png",
+    tags: ["React 18", "FastAPI", "FAISS", "Gemini 2.5 Flash", "OpenAI CLIP", "Multimodal AI"],
+    githubUrl: "https://github.com/kamaleshct118/jwellery-Recomennder-System",
+    highlights: ["Primary Architecture: Multimodal FAISS + CLIP", "Core Infrastructure: Gemini Intent Gateway", "Key Integration: 60FPS Glassmorphism React UI"],
+    architectureNotes: "Designed as a production-grade system, Aurum utilizes Python, FastAPI, React, FAISS, and Gemini 2.5 to ensure scalable, high-fidelity multimodal vector search and sub-millisecond nearest-neighbor retrieval.",
+    featured: true
+  },
+  {
+    id: "local-enterprise-ai",
+    title: "Enterprise AI Agentic RAG",
+    category: "RAG",
+    description: "An enterprise-grade Agentic RAG compliance platform built for robust document intelligence, policy enforcement, and autonomous reasoning.",
+    longDescription: "A sophisticated Enterprise AI Agentic RAG platform designed to enforce strict compliance and policy standards. It leverages advanced Retrieval-Augmented Generation workflows to ensure accurate, grounded LLM responses derived from private enterprise datasets. Features a 5-node LangGraph State Machine and dual-provider LLM engine (Groq & NVIDIA NIM).",
+    imageUrl: "/assets/projects/enterprise_ai.png",
+    tags: ["React 19", "FastAPI", "LangGraph", "Agentic RAG", "ChromaDB", "Groq"],
+    githubUrl: "https://github.com/kamaleshct118/Enterprise_AI",
+    highlights: ["Primary Architecture: LangGraph State Machine", "Core Infrastructure: Hybrid RAG (ChromaDB + BM25)", "Key Integration: Neumorphic Design System"],
+    architectureNotes: "Designed as a production-grade system, this Enterprise AI platform utilizes Python, FastAPI, and LangGraph to ensure scalable, high-fidelity performance and reliable data orchestration across secure enterprise ecosystems.",
+    featured: true
+  }
+];
+
 // AI_KNOWLEDGE_BASE removed. Chat queries are now fully handled dynamically via the backend vector store.
