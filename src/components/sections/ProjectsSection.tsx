@@ -110,8 +110,8 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
                     key={cat}
                     onClick={() => setSelectedCategory(cat)}
                     className={`whitespace-nowrap px-4 py-2 sm:px-3 sm:py-1.5 text-sm sm:text-[13px] font-medium rounded-full transition-colors shrink-0 ${selectedCategory === cat
-                        ? 'bg-foreground text-background shadow-md'
-                        : 'bg-background border border-border text-muted-foreground hover:text-foreground'
+                      ? 'bg-foreground text-background shadow-md'
+                      : 'bg-background border border-border text-muted-foreground hover:text-foreground'
                       }`}
                   >
                     {cat}

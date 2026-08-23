@@ -12,7 +12,7 @@ type ProcessingState = "Uploading File" | "Generating Summary" | "Chunking Conte
 
 export function AdminDashboard({ onClose }: { onClose: () => void }) {
   const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://qweedsdcbb-myportfolio-backend.hf.space";
-  
+
   const [adminToken, setAdminToken] = useState<string | null>(sessionStorage.getItem("admin_token"));
   const [secretKeyInput, setSecretKeyInput] = useState("");
   const [authError, setAuthError] = useState("");
@@ -110,7 +110,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
         body: formData
       });
       if (!response.ok) throw new Error("Failed to save resume");
-      
+
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
       if (reader) {
@@ -170,7 +170,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
         body: formData
       });
       if (!response.ok) throw new Error("Save request rejected.");
-      
+
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
       if (reader) {
@@ -179,12 +179,12 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
           const { done, value } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
-          
+
           let eolIndex;
           while ((eolIndex = buffer.indexOf("\n\n")) >= 0) {
             const chunk = buffer.slice(0, eolIndex);
             buffer = buffer.slice(eolIndex + 2);
-            
+
             if (chunk.startsWith("data: ")) {
               const state = chunk.replace("data: ", "").trim();
               setProcessingState(state as ProcessingState);
@@ -230,11 +230,11 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
     setFormDemo(proj.links?.demo || "");
     setFormImageUrl(proj.image_path?.startsWith("http") ? proj.image_path : "");
     setFormReadmeText("");
-    
+
     try {
       if (proj.readme_url) {
-        const fetchUrl = proj.readme_url.startsWith('http') 
-          ? proj.readme_url 
+        const fetchUrl = proj.readme_url.startsWith('http')
+          ? proj.readme_url
           : `${API_BASE_URL}${proj.readme_url}`;
         const res = await fetch(fetchUrl);
         if (res.ok) setFormReadmeText(await res.text());
@@ -274,7 +274,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
           <CardContent className="relative z-10 pb-10">
             <form onSubmit={handleLogin} className="space-y-5">
               <div className="space-y-2">
-                <input 
+                <input
                   type="password"
                   autoComplete="new-password"
                   value={secretKeyInput}
@@ -301,7 +301,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="min-h-screen bg-background pt-24 pb-20 px-4 sm:px-6 lg:px-8 relative">
-      
+
       {/* Global Top-Right Controls */}
       <div className="absolute top-4 right-4 sm:top-8 sm:right-8 flex items-center gap-2 sm:gap-3 z-50">
         <Button onClick={handleLogout} variant="outline" className="rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive bg-background/50 backdrop-blur-md shadow-sm">
@@ -313,13 +313,13 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-8 lg:gap-12">
-        
+
         {/* CMS Sidebar Navigation */}
         <div className="w-full md:w-64 shrink-0 space-y-4 md:space-y-6 md:sticky md:top-24 h-fit">
           <div className="flex items-center justify-between md:justify-start gap-3 px-2">
             <h3 className="font-heading text-xl font-bold text-foreground">CMS Engine</h3>
           </div>
-          
+
           <nav className="flex overflow-x-auto pb-2 md:pb-0 md:flex-col gap-2 md:gap-2 -mx-4 px-4 md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <button onClick={() => setActiveTab('knowledge')} className={`whitespace-nowrap md:w-full text-left px-4 py-2 md:py-3 rounded-xl transition-all flex items-center gap-2 md:gap-3 shrink-0 ${activeTab === 'knowledge' ? 'bg-primary/10 text-primary font-bold shadow-sm border border-primary/20' : 'text-muted-foreground bg-muted/30 md:bg-transparent hover:bg-muted/50 hover:text-foreground border border-transparent'}`}>
               <FileText size={16} className="md:w-[18px] md:h-[18px]" /> Resume
@@ -352,149 +352,149 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                     </h2>
                     <p className="text-muted-foreground mt-2 text-lg">Manage your indexed document and Vector RAG pipeline.</p>
                   </div>
-          </div>
-        </BlurFade>
-
-        {isProcessing && (
-          <BlurFade delay={0.15}>
-            <div className="p-4 rounded-xl border border-primary/30 bg-primary/10 flex items-center gap-3 text-primary shadow-sm skeuomorphism-card">
-              <Loader2 size={18} className="animate-spin" />
-              <span className="font-mono font-medium text-sm">System RAG Pipeline: {processingState}...</span>
-            </div>
-          </BlurFade>
-        )}
-
-        <div className="w-full max-w-4xl">
-          <BlurFade delay={0.2}>
-            <Card className="h-full flex flex-col skeuomorphism-card border-border shadow-md">
-              <CardHeader>
-                <CardTitle className="text-xl flex items-center gap-2">
-                  <Server className="size-5 text-primary" />
-                  Resume Context
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex-1 flex flex-col justify-between">
-                {resume.exists ? (
-                  <div className="space-y-4">
-                    <div className="p-5 rounded-xl bg-background/80 border border-border shadow-inner text-sm text-muted-foreground">
-                      <span className="font-bold text-foreground block mb-2 text-xs uppercase tracking-wider">AI Vector Summary:</span>
-                      <p className="leading-relaxed">{resume.summary}</p>
-                    </div>
-                    <Button onClick={handleDeleteResume} variant="destructive" className="w-full rounded-xl opacity-90 hover:opacity-100">
-                      <Trash2 size={16} className="mr-2" /> Clear Resume Context
-                    </Button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSaveResume} className="space-y-4 flex-1 flex flex-col justify-center">
-                    <div className="p-8 border-2 border-dashed border-border/50 bg-background rounded-xl text-center hover:border-primary/50 hover:bg-primary/5 shadow-sm transition-colors relative group">
-                      <input type="file" onChange={(e) => setResumeFile(e.target.files?.[0] || null)} accept=".pdf,.txt,.md" className="absolute inset-0 opacity-0 cursor-pointer" />
-                      <Upload size={28} className="text-muted-foreground group-hover:text-primary mx-auto mb-3 transition-colors" />
-                      <span className="text-sm font-medium text-foreground block">{resumeFile ? resumeFile.name : "Select PDF/TXT"}</span>
-                      <span className="text-xs text-muted-foreground mt-1 block">Click or drag file to ingest</span>
-                    </div>
-                    <Button type="submit" disabled={!resumeFile || isProcessing} className="w-full rounded-xl mt-auto">
-                      Ingest & Vectorize
-                    </Button>
-                  </form>
-                )}
-              </CardContent>
-            </Card>
-          </BlurFade>
-
-
-        </div>
-      </div>
-      )}
-
-      {activeTab === 'hero' && (
-        <AdminHeroEditor />
-      )}
-      
-      {activeTab === 'architecture' && (
-        <AdminArchitectureEditor />
-      )}
-
-      {activeTab === 'projects' && (
-        <div className="space-y-10 animate-in fade-in duration-500">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-            <div>
-              <h2 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-                <FolderGit2 className="size-8 text-primary" />
-                Projects CMS
-              </h2>
-              <p className="text-muted-foreground mt-2 text-lg">Manage Indexed Projects & RAG Architecture.</p>
-            </div>
-            <Button onClick={() => setShowProjectModal(true)} className="rounded-xl shadow-md">
-              <Plus size={16} className="mr-2" /> Add Project
-            </Button>
-          </div>
-
-          <Card className="skeuomorphism-card border-border shadow-md">
-            <CardHeader>
-              <CardTitle className="text-xl flex items-center gap-2">
-                <Database className="size-5 text-primary" />
-                Indexed Projects
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {projects.length > 0 ? (
-                <Reorder.Group 
-                  axis="y" 
-                  values={projects} 
-                  onReorder={(newOrder) => {
-                    setProjects(newOrder);
-                    const orderedIds = newOrder.map((p: any) => p.id.toString());
-                    localStorage.setItem('portfolio_project_order', JSON.stringify(orderedIds));
-                  }} 
-                  className="space-y-3 relative"
-                >
-                  {projects.map((proj: any) => (
-                    <Reorder.Item key={proj.id} value={proj} className="p-3 sm:p-5 bg-card border border-border shadow-sm rounded-xl flex items-center justify-between hover:border-primary/50 transition-colors group cursor-grab active:cursor-grabbing gap-2">
-                      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-                        <GripVertical className="text-muted-foreground/30 group-hover:text-muted-foreground/70 transition-colors size-5 shrink-0" />
-                        
-                        <div className="hidden sm:block relative w-24 h-14 rounded-md overflow-hidden bg-muted/50 border border-border/50 shrink-0 shadow-sm">
-                          {proj.image_path ? (
-                            <img src={proj.image_path} alt={proj.title} className="w-full h-full object-cover" />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[10px] text-muted-foreground uppercase font-mono tracking-tighter">No Img</div>
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <div className="font-bold text-foreground text-sm sm:text-lg leading-tight mb-1 truncate">{proj.title}</div>
-                          <div className="text-[10px] sm:text-[11px] text-muted-foreground font-mono px-1.5 sm:px-2 py-0.5 bg-muted rounded-md inline-block border border-border/50 truncate max-w-full">NS: {proj.namespace}</div>
-                        </div>
-                      </div>
-                      <div className="flex gap-1.5 sm:gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
-                        <Button variant="secondary" size="icon" onClick={() => openEditProject(proj)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9">
-                          <Edit3 size={14}/>
-                        </Button>
-                        <Button variant="destructive" size="icon" onClick={() => handleDeleteProject(proj.id)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9 shadow-md">
-                          <Trash2 size={14}/>
-                        </Button>
-                      </div>
-                    </Reorder.Item>
-                  ))}
-                </Reorder.Group>
-              ) : (
-                <div className="p-10 text-center border-2 border-dashed border-border rounded-xl text-muted-foreground bg-muted/20">
-                  <Database className="size-10 mx-auto mb-3 opacity-20" />
-                  <p className="font-medium">No projects indexed yet.</p>
                 </div>
+              </BlurFade>
+
+              {isProcessing && (
+                <BlurFade delay={0.15}>
+                  <div className="p-4 rounded-xl border border-primary/30 bg-primary/10 flex items-center gap-3 text-primary shadow-sm skeuomorphism-card">
+                    <Loader2 size={18} className="animate-spin" />
+                    <span className="font-mono font-medium text-sm">System RAG Pipeline: {processingState}...</span>
+                  </div>
+                </BlurFade>
               )}
-            </CardContent>
-          </Card>
+
+              <div className="w-full max-w-4xl">
+                <BlurFade delay={0.2}>
+                  <Card className="h-full flex flex-col skeuomorphism-card border-border shadow-md">
+                    <CardHeader>
+                      <CardTitle className="text-xl flex items-center gap-2">
+                        <Server className="size-5 text-primary" />
+                        Resume Context
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex-1 flex flex-col justify-between">
+                      {resume.exists ? (
+                        <div className="space-y-4">
+                          <div className="p-5 rounded-xl bg-background/80 border border-border shadow-inner text-sm text-muted-foreground">
+                            <span className="font-bold text-foreground block mb-2 text-xs uppercase tracking-wider">AI Vector Summary:</span>
+                            <p className="leading-relaxed">{resume.summary}</p>
+                          </div>
+                          <Button onClick={handleDeleteResume} variant="destructive" className="w-full rounded-xl opacity-90 hover:opacity-100">
+                            <Trash2 size={16} className="mr-2" /> Clear Resume Context
+                          </Button>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleSaveResume} className="space-y-4 flex-1 flex flex-col justify-center">
+                          <div className="p-8 border-2 border-dashed border-border/50 bg-background rounded-xl text-center hover:border-primary/50 hover:bg-primary/5 shadow-sm transition-colors relative group">
+                            <input type="file" onChange={(e) => setResumeFile(e.target.files?.[0] || null)} accept=".pdf,.txt,.md" className="absolute inset-0 opacity-0 cursor-pointer" />
+                            <Upload size={28} className="text-muted-foreground group-hover:text-primary mx-auto mb-3 transition-colors" />
+                            <span className="text-sm font-medium text-foreground block">{resumeFile ? resumeFile.name : "Select PDF/TXT"}</span>
+                            <span className="text-xs text-muted-foreground mt-1 block">Click or drag file to ingest</span>
+                          </div>
+                          <Button type="submit" disabled={!resumeFile || isProcessing} className="w-full rounded-xl mt-auto">
+                            Ingest & Vectorize
+                          </Button>
+                        </form>
+                      )}
+                    </CardContent>
+                  </Card>
+                </BlurFade>
+
+
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'hero' && (
+            <AdminHeroEditor />
+          )}
+
+          {activeTab === 'architecture' && (
+            <AdminArchitectureEditor />
+          )}
+
+          {activeTab === 'projects' && (
+            <div className="space-y-10 animate-in fade-in duration-500">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                <div>
+                  <h2 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+                    <FolderGit2 className="size-8 text-primary" />
+                    Projects CMS
+                  </h2>
+                  <p className="text-muted-foreground mt-2 text-lg">Manage Indexed Projects & RAG Architecture.</p>
+                </div>
+                <Button onClick={() => setShowProjectModal(true)} className="rounded-xl shadow-md">
+                  <Plus size={16} className="mr-2" /> Add Project
+                </Button>
+              </div>
+
+              <Card className="skeuomorphism-card border-border shadow-md">
+                <CardHeader>
+                  <CardTitle className="text-xl flex items-center gap-2">
+                    <Database className="size-5 text-primary" />
+                    Indexed Projects
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {projects.length > 0 ? (
+                    <Reorder.Group
+                      axis="y"
+                      values={projects}
+                      onReorder={(newOrder) => {
+                        setProjects(newOrder);
+                        const orderedIds = newOrder.map((p: any) => p.id.toString());
+                        localStorage.setItem('portfolio_project_order', JSON.stringify(orderedIds));
+                      }}
+                      className="space-y-3 relative"
+                    >
+                      {projects.map((proj: any) => (
+                        <Reorder.Item key={proj.id} value={proj} className="p-3 sm:p-5 bg-card border border-border shadow-sm rounded-xl flex items-center justify-between hover:border-primary/50 transition-colors group cursor-grab active:cursor-grabbing gap-2">
+                          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+                            <GripVertical className="text-muted-foreground/30 group-hover:text-muted-foreground/70 transition-colors size-5 shrink-0" />
+
+                            <div className="hidden sm:block relative w-24 h-14 rounded-md overflow-hidden bg-muted/50 border border-border/50 shrink-0 shadow-sm">
+                              {proj.image_path ? (
+                                <img src={proj.image_path} alt={proj.title} className="w-full h-full object-cover" />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center text-[10px] text-muted-foreground uppercase font-mono tracking-tighter">No Img</div>
+                              )}
+                            </div>
+
+                            <div className="min-w-0">
+                              <div className="font-bold text-foreground text-sm sm:text-lg leading-tight mb-1 truncate">{proj.title}</div>
+                              <div className="text-[10px] sm:text-[11px] text-muted-foreground font-mono px-1.5 sm:px-2 py-0.5 bg-muted rounded-md inline-block border border-border/50 truncate max-w-full">NS: {proj.namespace}</div>
+                            </div>
+                          </div>
+                          <div className="flex gap-1.5 sm:gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
+                            <Button variant="secondary" size="icon" onClick={() => openEditProject(proj)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9">
+                              <Edit3 size={14} />
+                            </Button>
+                            <Button variant="destructive" size="icon" onClick={() => handleDeleteProject(proj.id)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9 shadow-md">
+                              <Trash2 size={14} />
+                            </Button>
+                          </div>
+                        </Reorder.Item>
+                      ))}
+                    </Reorder.Group>
+                  ) : (
+                    <div className="p-10 text-center border-2 border-dashed border-border rounded-xl text-muted-foreground bg-muted/20">
+                      <Database className="size-10 mx-auto mb-3 opacity-20" />
+                      <p className="font-medium">No projects indexed yet.</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'certifications' && (
+            <div className="animate-in fade-in duration-500 w-full">
+              <AdminCertificationsEditor />
+            </div>
+          )}
         </div>
-      )}
-      
-      {activeTab === 'certifications' && (
-        <div className="animate-in fade-in duration-500 w-full">
-          <AdminCertificationsEditor />
-        </div>
-      )}
       </div>
-    </div>
       {showProjectModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md p-4 overflow-y-auto">
           <Card className="w-full max-w-4xl skeuomorphism-card shadow-2xl relative my-auto animate-in fade-in zoom-in-95 duration-200">
@@ -510,33 +510,33 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                   <label className="text-sm font-semibold text-foreground">Project Title</label>
                   <input type="text" required value={formTitle} onChange={(e) => setFormTitle(e.target.value)} placeholder="e.g., Enterprise RAG System" className="w-full px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" />
                 </div>
-                
+
                 <div className="space-y-2">
                   <label className="text-sm font-semibold text-foreground">Tags</label>
                   <input type="text" value={formTags} onChange={(e) => setFormTags(e.target.value)} placeholder="React, Python, FAISS (comma separated)" className="w-full px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" />
                 </div>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-2">
-                     <label className="text-sm font-semibold text-foreground">GitHub URL</label>
+                    <label className="text-sm font-semibold text-foreground">GitHub URL</label>
                     <input type="url" value={formGithub} onChange={(e) => setFormGithub(e.target.value)} placeholder="https://github.com/..." className="w-full px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" />
                   </div>
                   <div className="space-y-2">
-                     <label className="text-sm font-semibold text-foreground">Demo URL</label>
+                    <label className="text-sm font-semibold text-foreground">Demo URL</label>
                     <input type="url" value={formDemo} onChange={(e) => setFormDemo(e.target.value)} placeholder="https://..." className="w-full px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" />
                   </div>
                 </div>
-                
+
                 <div className="space-y-2">
-                   <label className="text-sm font-semibold text-foreground">Architecture Context (README / Markdown)</label>
+                  <label className="text-sm font-semibold text-foreground">Architecture Context (README / Markdown)</label>
                   <textarea required={!editingProject} value={formReadmeText} onChange={(e) => setFormReadmeText(e.target.value)} placeholder="Paste the technical README here..." className="w-full h-64 px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all font-mono text-sm leading-relaxed resize-y" />
                 </div>
-                
+
                 <div className="pt-2">
                   <Button type="submit" disabled={isProcessing} className="w-full py-6 rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95">
                     {isProcessing ? (
                       <div className="flex items-center justify-center gap-2">
-                        <Loader2 size={18} className="animate-spin text-primary" /> 
+                        <Loader2 size={18} className="animate-spin text-primary" />
                         <span className="text-muted-foreground">{processingState || "Pipeline Running..."}</span>
                       </div>
                     ) : "Run Ingestion Pipeline & Save"}
