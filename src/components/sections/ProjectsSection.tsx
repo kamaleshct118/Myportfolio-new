@@ -97,9 +97,34 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
         </BlurFade>
 
         {isLoading ? (
-          <div className="py-32 flex flex-col items-center justify-center text-muted-foreground">
-            <Loader2 className="size-10 animate-spin text-primary mb-4" />
-            <p className="font-medium">Syncing live projects from database...</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {[1, 2, 3, 4].map((i) => (
+              <Card key={i} className="h-full flex flex-col skeuomorphism-card rounded-3xl overflow-hidden border-transparent bg-card shadow-sm">
+                <div className="aspect-[16/9] bg-muted/40 animate-pulse relative overflow-hidden">
+                  {/* Shimmer sweep effect */}
+                  <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-background/20 to-transparent" />
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="h-6 bg-muted/60 rounded-md w-1/3 animate-pulse" />
+                  <div className="space-y-2">
+                    <div className="h-4 bg-muted/40 rounded w-full animate-pulse" />
+                    <div className="h-4 bg-muted/40 rounded w-5/6 animate-pulse" />
+                  </div>
+                  <div className="flex gap-2 pt-2">
+                    <div className="h-6 bg-muted/50 rounded-full w-16 animate-pulse" />
+                    <div className="h-6 bg-muted/50 rounded-full w-20 animate-pulse" />
+                    <div className="h-6 bg-muted/50 rounded-full w-14 animate-pulse" />
+                  </div>
+                  <div className="flex justify-between items-center pt-4">
+                    <div className="h-4 bg-muted/60 rounded w-24 animate-pulse" />
+                    <div className="flex gap-2">
+                      <div className="h-9 w-9 rounded-full bg-muted/60 animate-pulse" />
+                      <div className="h-9 w-9 rounded-full bg-muted/60 animate-pulse" />
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            ))}
           </div>
         ) : (
           <>
