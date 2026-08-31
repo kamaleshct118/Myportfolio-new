@@ -35,7 +35,7 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
             ) : 'Engineering',
             description: p.summary ? p.summary.substring(0, 160) + '...' : '',
             longDescription: p.summary || '',
-            imageUrl: p.image_path || '',
+            imageUrl: p.image_path ? (p.image_path.startsWith('http') || p.image_path.startsWith('data:') ? p.image_path : `${API_BASE_URL}${p.image_path}`) : '',
             tags: p.tags || [],
             githubUrl: p.links?.github || '#',
             demoUrl: p.links?.demo || '',

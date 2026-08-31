@@ -26,17 +26,36 @@ export function HeroSection({ onOpenChat, onExploreProjects }: HeroSectionProps)
   useEffect(() => {
     const fetchHeroData = async () => {
       try {
+        let currentStats = DEVELOPER_INFO.stats;
+
         const res = await fetch(`${API_BASE_URL}/api/cms/hero_section`);
         if (res.ok) {
           const data = await res.json();
           if (data.exists && data.data) {
             if (data.data.summary) setSummary(data.data.summary);
-            if (data.data.stats) setStats(data.data.stats);
+            if (data.data.stats) currentStats = data.data.stats;
             if (data.data.quote) setQuote(data.data.quote);
             if (data.data.heading) setHeading(data.data.heading);
             if (data.data.rotatingWords) setRotatingWords(data.data.rotatingWords);
           }
         }
+
+        // Dynamically compute real project count from vector database
+        const projRes = await fetch(`${API_BASE_URL}/api/projects`);
+        if (projRes.ok) {
+          const projData = await projRes.json();
+          const count = projData.projects?.length || 0;
+          if (count > 0) {
+            currentStats = currentStats.map((s: any) => {
+              if (s.label?.toLowerCase().includes('engineering project') || s.id === 'projects') {
+                return { ...s, value: `${count}+` };
+              }
+              return s;
+            });
+          }
+        }
+
+        setStats(currentStats);
       } catch (e) {
         console.error("Failed to load hero CMS data, falling back to static config.", e);
       }

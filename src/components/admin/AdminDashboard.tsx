@@ -248,7 +248,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
     setFormTags(proj.tags?.join(", ") || "");
     setFormGithub(proj.links?.github || "");
     setFormDemo(proj.links?.demo || "");
-    setFormImageUrl(proj.image_path?.startsWith("http") ? proj.image_path : "");
+    setFormImageUrl(proj.image_path ? (proj.image_path.startsWith("http") ? proj.image_path : `${API_BASE_URL}${proj.image_path}`) : "");
     setFormReadmeText("");
 
     try {
@@ -475,7 +475,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
 
                             <div className="hidden sm:block relative w-24 h-14 rounded-md overflow-hidden bg-muted/50 border border-border/50 shrink-0 shadow-sm">
                               {proj.image_path ? (
-                                <img src={proj.image_path} alt={proj.title} className="w-full h-full object-cover" />
+                                <img src={proj.image_path.startsWith('http') || proj.image_path.startsWith('data:') ? proj.image_path : `${API_BASE_URL}${proj.image_path}`} alt={proj.title} className="w-full h-full object-cover" />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center text-[10px] text-muted-foreground uppercase font-mono tracking-tighter">No Img</div>
                               )}

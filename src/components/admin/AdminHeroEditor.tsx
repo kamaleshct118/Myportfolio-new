@@ -27,12 +27,13 @@ export function AdminHeroEditor() {
   useEffect(() => {
     const fetchHeroData = async () => {
       try {
+        let loadedStats = stats;
         const res = await fetch(`${API_BASE_URL}/api/cms/hero_section`);
         if (res.ok) {
           const data = await res.json();
           if (data.exists && data.data) {
             if (data.data.summary) setSummary(data.data.summary);
-            if (data.data.stats) setStats(data.data.stats);
+            if (data.data.stats) loadedStats = data.data.stats;
             if (data.data.quote) setQuote(data.data.quote);
             if (data.data.heading) setHeading(data.data.heading);
             if (data.data.rotatingWords) {
@@ -40,6 +41,23 @@ export function AdminHeroEditor() {
             }
           }
         }
+
+        // Dynamically calculate project count from database
+        const projRes = await fetch(`${API_BASE_URL}/api/projects`);
+        if (projRes.ok) {
+          const projData = await projRes.json();
+          const count = projData.projects?.length || 0;
+          if (count > 0) {
+            loadedStats = loadedStats.map((s: any) => {
+              if (s.label?.toLowerCase().includes('engineering project') || s.id === 'projects') {
+                return { ...s, value: `${count}+` };
+              }
+              return s;
+            });
+          }
+        }
+
+        setStats(loadedStats);
       } catch (e) {
         console.error("Failed to load hero data:", e);
       } finally {
