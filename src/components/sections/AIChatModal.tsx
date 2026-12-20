@@ -298,7 +298,7 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
       onClose={onClose}
       title="Conversational RAG Assistant"
       description="Ground-truth queries over indexed resumes and project repositories."
-      className="max-w-3xl border border-border shadow-2xl"
+      className="max-w-4xl border border-border shadow-2xl"
       animationType="slide-down"
     >
       <div className="flex flex-col h-[60vh] md:h-[520px]">
@@ -315,10 +315,10 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
               )}
 
               <div
-                className={`group relative max-w-[82%] rounded-2xl transition-all animate-in fade-in slide-in-from-bottom-2 duration-300 ${
+                className={`group relative min-w-0 rounded-2xl transition-all animate-in fade-in slide-in-from-bottom-2 duration-300 ${
                   msg.sender === 'user'
-                    ? 'bg-primary text-primary-foreground rounded-tr-none shadow-sm px-4 py-2.5'
-                    : 'morphism-inset text-foreground rounded-tl-none p-4'
+                    ? 'max-w-[82%] bg-primary text-primary-foreground rounded-tr-none shadow-sm px-4 py-2.5'
+                    : 'max-w-[92%] morphism-inset text-foreground rounded-tl-none p-4'
                 }`}
               >
                 <div className="leading-relaxed">
@@ -334,8 +334,8 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                           strong: ({ node, ...props }) => <strong className="font-semibold text-primary/90" {...props} />,
                           h3: ({ node, ...props }) => <h3 className="font-semibold text-foreground mt-3 mb-1" {...props} />,
                           table: ({ node, ...props }) => (
-                            <div className="my-3 w-full overflow-x-auto rounded-xl border border-border/80 bg-background/60 shadow-sm">
-                              <table className="w-full min-w-[460px] border-collapse text-left text-xs" {...props} />
+                            <div className="my-3 w-full max-w-full overflow-x-auto rounded-xl border border-border/80 bg-background/60 shadow-sm">
+                              <table className="w-full min-w-[640px] border-collapse text-left text-xs" {...props} />
                             </div>
                           ),
                           thead: ({ node, ...props }) => (
@@ -348,10 +348,10 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                             <tr className="even:bg-muted/25 hover:bg-primary/[0.04] transition-colors" {...props} />
                           ),
                           th: ({ node, ...props }) => (
-                            <th className="px-3 py-2.5 font-semibold text-foreground whitespace-nowrap border-r border-border/50 last:border-r-0" {...props} />
+                            <th className="px-3.5 py-2.5 min-w-[130px] font-semibold text-foreground whitespace-nowrap border-r border-border/50 last:border-r-0" {...props} />
                           ),
                           td: ({ node, ...props }) => (
-                            <td className="px-3 py-2.5 align-top leading-relaxed text-foreground/90 border-r border-border/40 last:border-r-0" {...props} />
+                            <td className="px-3.5 py-2.5 min-w-[130px] align-top leading-relaxed whitespace-pre-line text-foreground/90 border-r border-border/40 last:border-r-0" {...props} />
                           ),
                           pre: ({ node, ...props }) => (
                             <pre className="bg-muted border border-border rounded-lg p-3 overflow-x-auto text-xs font-mono my-2" {...props} />
@@ -364,7 +364,7 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                             ),
                         }}
                       >
-                        {msg.text}
+                        {msg.text.replace(/<br\s*\/?>/gi, '\n')}
                       </ReactMarkdown>
                     </div>
                   ) : (
