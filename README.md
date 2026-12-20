@@ -7,7 +7,7 @@ My personal portfolio site with a built-in Q&A assistant that answers questions 
   <a href="https://huggingface.co/spaces/qweedsdcbb/Myportfolio_backend"><img src="https://img.shields.io/badge/Backend-HF_Spaces-FFD21E?style=flat-square&logo=huggingface&logoColor=000" alt="Backend" /></a>
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=000" alt="React 19" />
   <img src="https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=fff" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=fff" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-4-0EA5E9?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
   <img src="https://img.shields.io/badge/FastAPI-Python_3.11-009688?style=flat-square&logo=fastapi&logoColor=fff" alt="FastAPI" />
   <img src="https://img.shields.io/badge/Neon-Postgres_%2B_pgvector-00E599?style=flat-square&logo=postgresql&logoColor=000" alt="Neon pgvector" />
 </p>
