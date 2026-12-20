@@ -333,6 +333,26 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                           li: ({ node, ...props }) => <li {...props} />,
                           strong: ({ node, ...props }) => <strong className="font-semibold text-primary/90" {...props} />,
                           h3: ({ node, ...props }) => <h3 className="font-semibold text-foreground mt-3 mb-1" {...props} />,
+                          table: ({ node, ...props }) => (
+                            <div className="my-3 w-full overflow-x-auto rounded-xl border border-border/80 bg-background/60 shadow-sm">
+                              <table className="w-full min-w-[460px] border-collapse text-left text-xs" {...props} />
+                            </div>
+                          ),
+                          thead: ({ node, ...props }) => (
+                            <thead className="bg-muted/80 text-foreground border-b border-border" {...props} />
+                          ),
+                          tbody: ({ node, ...props }) => (
+                            <tbody className="divide-y divide-border/60" {...props} />
+                          ),
+                          tr: ({ node, ...props }) => (
+                            <tr className="even:bg-muted/25 hover:bg-primary/[0.04] transition-colors" {...props} />
+                          ),
+                          th: ({ node, ...props }) => (
+                            <th className="px-3 py-2.5 font-semibold text-foreground whitespace-nowrap border-r border-border/50 last:border-r-0" {...props} />
+                          ),
+                          td: ({ node, ...props }) => (
+                            <td className="px-3 py-2.5 align-top leading-relaxed text-foreground/90 border-r border-border/40 last:border-r-0" {...props} />
+                          ),
                           pre: ({ node, ...props }) => (
                             <pre className="bg-muted border border-border rounded-lg p-3 overflow-x-auto text-xs font-mono my-2" {...props} />
                           ),
