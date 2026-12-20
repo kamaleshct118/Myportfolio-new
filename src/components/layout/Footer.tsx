@@ -9,74 +9,63 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-border bg-background py-12">
+    <footer className="border-t border-border/60 dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.01] py-8">
       <div className="mx-auto max-w-7xl 2xl:max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-border">
-
-          <div className="md:col-span-2 space-y-4">
-            <a href="#" className="flex items-center gap-3 group relative inline-flex">
-              <div
-                className="size-10 rounded-full border-[3px] border-primary/90 shadow-[0_0_20px_rgba(var(--primary),0.4)] ring-2 ring-primary/20 overflow-hidden group-hover:scale-110 group-hover:rotate-[5deg] transition-all duration-300"
-              >
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 pb-6 border-b border-border/60 dark:border-white/[0.06]">
+          <div className="space-y-2 max-w-md">
+            <a href="#" className="inline-flex items-center gap-2.5 group">
+              <div className="size-9 rounded-full border-2 border-primary shadow-[0_2px_8px_-2px_rgba(24,20,16,0.2)] dark:shadow-[0_3px_10px_-2px_rgba(0,0,0,0.5)] overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] group-hover:scale-105 bg-secondary shrink-0">
                 <img src="/ai-avatar.png" alt="Logo" className="w-full h-full object-cover" />
               </div>
-              <span className="font-bold text-xl tracking-tight text-foreground transition-colors group-hover:text-primary">
+              <span className="font-bold text-lg tracking-tight text-foreground transition-colors group-hover:text-primary">
                 Kamalesh Vijayakumar
               </span>
             </a>
-            <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
-              Driven by endless curiosity to build the next generation of intelligent systems. Specializing in enterprise-grade RAG pipelines, autonomous AI agents, and pushing the frontiers of machine reasoning.
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Building enterprise-grade RAG pipelines, autonomous AI agents, and scalable reasoning systems.
             </p>
-            <div className="flex items-center gap-4 pt-2">
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              <a href="#overview" className="hover:text-foreground transition-colors">Overview</a>
+              <a href="#skills" className="hover:text-foreground transition-colors">Expertise</a>
+              <a href="#projects" className="hover:text-foreground transition-colors">Work</a>
+              <a href="#profile" className="hover:text-foreground transition-colors">Profile</a>
+              <a href="#contact" className="hover:text-foreground transition-colors">Contact</a>
+            </nav>
+
+            <div className="hidden sm:block h-4 w-px bg-border/80" />
+
+            <div className="flex items-center gap-3">
               <a
                 href={DEVELOPER_INFO.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="flex size-8 items-center justify-center rounded-full morphism-icon-well morphism-icon-well-interactive"
                 aria-label="GitHub Profile"
               >
-                <Github className="size-5" />
+                <Github className="size-4" />
               </a>
               <a
                 href={`mailto:${DEVELOPER_INFO.email}`}
-                className="text-muted-foreground hover:text-foreground transition-colors"
+                className="flex size-8 items-center justify-center rounded-full morphism-icon-well morphism-icon-well-interactive"
                 aria-label="Send Email"
               >
-                <Mail className="size-5" />
+                <Mail className="size-4" />
               </a>
             </div>
           </div>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-foreground">Navigation</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#overview" className="hover:text-foreground transition-colors">Overview</a></li>
-              <li><a href="#skills" className="hover:text-foreground transition-colors">Expertise</a></li>
-              <li><a href="#projects" className="hover:text-foreground transition-colors">Work</a></li>
-              <li><a href="#profile" className="hover:text-foreground transition-colors">Profile</a></li>
-              <li><a href="#contact" className="hover:text-foreground transition-colors">Contact</a></li>
-            </ul>
-          </div>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-foreground">System Spec</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground font-mono">
-              <li>React 19 + Vite</li>
-              <li>Tailwind v4</li>
-              <li>Shadcn UI</li>
-              <li>Framer Motion</li>
-            </ul>
-          </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
           <p>© {new Date().getFullYear()} Kamalesh V. All rights reserved.</p>
           <button
             onClick={scrollToTop}
-            className="flex items-center gap-2 hover:text-foreground transition-colors"
+            className="flex items-center gap-1.5 hover:text-foreground transition-colors cursor-pointer"
           >
             <span>Back to top</span>
-            <ArrowUp className="size-4" />
+            <ArrowUp className="size-3.5" />
           </button>
         </div>
       </div>

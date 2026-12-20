@@ -10,17 +10,17 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'default', size = 'default', isLoading = false, children, disabled, ...props }, ref) => {
     const baseStyles =
-      'inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 no-glow transition-transform duration-200 ease-out active:scale-[0.97]';
+      'inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 no-glow transition-[background-color,border-color,color,box-shadow,filter,transform] duration-200 ease-out active:scale-[0.98]';
 
     const variants = {
-      default: 'bg-primary text-primary-foreground border border-transparent shadow-sm hover:shadow-md hover:shadow-primary/20 hover:-translate-y-0.5 hover:brightness-110',
-      destructive: 'bg-destructive text-destructive-foreground border border-transparent shadow-sm hover:shadow-md hover:shadow-destructive/20 hover:-translate-y-0.5 hover:brightness-110',
-      outline: 'border-2 border-border bg-background text-foreground hover:bg-foreground/5 hover:border-foreground/30 hover:shadow-sm hover:-translate-y-0.5',
-      secondary: 'glassmorphism text-foreground hover:shadow-md hover:brightness-105 hover:-translate-y-0.5 border border-transparent',
-      ghost: 'hover:bg-foreground/10 text-foreground hover:-translate-y-0.5 rounded-xl',
+      default: 'bg-primary text-primary-foreground border border-transparent shadow-sm hover:brightness-105',
+      destructive: 'bg-destructive text-destructive-foreground border border-transparent shadow-sm hover:brightness-105',
+      outline: 'border border-border bg-card/70 text-foreground hover:bg-secondary hover:border-foreground/25 shadow-sm',
+      secondary: 'glassmorphism text-foreground hover:brightness-[0.97] dark:hover:brightness-110 border border-border/70',
+      ghost: 'hover:bg-foreground/10 text-foreground rounded-xl',
       link: 'text-primary underline-offset-4 hover:underline',
-      accent: 'bg-accent text-accent-foreground hover:brightness-110 border border-border hover:-translate-y-0.5',
-      glow: 'glassmorphism text-primary border border-primary/30 hover:bg-primary/10 hover:-translate-y-0.5',
+      accent: 'bg-accent text-accent-foreground hover:brightness-95 dark:hover:brightness-110 border border-border',
+      glow: 'glassmorphism text-primary border border-primary/30 hover:bg-primary/10',
     };
 
     const sizes = {

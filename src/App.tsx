@@ -23,6 +23,16 @@ export default function App() {
     setIsChatOpen(true);
   };
 
+  const handleCloseChat = () => {
+    setIsChatOpen(false);
+    setChatInitialQuery(undefined);
+  };
+
+  const handleOpenAdmin = () => {
+    setShowAdmin(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
   const handleAskAIAboutProject = (project: Project) => {
     handleOpenChat(`What makes the ${project.title} project unique, what specific problem does it solve, and why did you build it?`);
   };
@@ -41,7 +51,7 @@ export default function App() {
             <CustomCursor />
             <Navbar 
               onOpenChat={() => handleOpenChat()} 
-              onOpenAdmin={() => setShowAdmin(true)} 
+              onOpenAdmin={handleOpenAdmin} 
             />
 
             <main className="flex-1">
@@ -62,7 +72,7 @@ export default function App() {
 
         <AIChatModal
           isOpen={isChatOpen}
-          onClose={() => setIsChatOpen(false)}
+          onClose={handleCloseChat}
           initialQuery={chatInitialQuery}
         />
       </div>

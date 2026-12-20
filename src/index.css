@@ -38,26 +38,29 @@
 
 @layer base {
   :root {
-    /* Light Theme (Vintage Cream & Terracotta) */
-    --background: 40 33% 96%;
-    --foreground: 24 15% 25%;
-    --card: 40 50% 99%; /* Lighter than background for depth */
-    --card-foreground: 24 15% 25%;
-    --popover: 40 50% 99%;
-    --popover-foreground: 24 15% 25%;
-    --primary: 15 45% 50%; /* Vibrant Terracotta */
-    --primary-foreground: 40 33% 96%;
-    --secondary: 40 25% 90%;
-    --secondary-foreground: 24 15% 25%;
-    --muted: 40 20% 90%;
-    --muted-foreground: 24 10% 45%;
-    --accent: 40 40% 85%;
-    --accent-foreground: 24 15% 25%;
-    --destructive: 0 70% 50%;
-    --destructive-foreground: 40 33% 96%;
-    --border: 40 20% 85%; /* Distinct border */
-    --input: 40 20% 85%;
-    --ring: 15 45% 50%;
+    /* Light Theme (Tactile Warm Stone / Brushed Ceramic Neumorphism) */
+    --background: 36 14% 90%;
+    /* Calm matte stone grey — room for both light highlight & shadow */
+    --foreground: 24 14% 18%;
+    /* Crisp espresso charcoal */
+    --card: 36 14% 91%;
+    --card-foreground: 24 14% 18%;
+    --popover: 36 14% 92%;
+    --popover-foreground: 24 14% 18%;
+    --primary: 15 48% 46%;
+    /* Refined terracotta accent */
+    --primary-foreground: 38 30% 97%;
+    --secondary: 35 11% 84%;
+    --secondary-foreground: 24 14% 20%;
+    --muted: 35 10% 85%;
+    --muted-foreground: 26 8% 36%;
+    --accent: 35 12% 82%;
+    --accent-foreground: 24 14% 18%;
+    --destructive: 0 65% 46%;
+    --destructive-foreground: 38 30% 97%;
+    --border: 35 10% 76%;
+    --input: 35 10% 76%;
+    --ring: 15 48% 46%;
     --radius: 0.75rem;
 
     /* Emil Kowalski Custom Easings */
@@ -67,26 +70,27 @@
   }
 
   .dark {
-    /* Professional Dark Theme (Deep FinTech Slate) */
-    --background: 222.2 60% 4%; /* Deepest slate */
-    --foreground: 210 40% 98%;
-    --card: 222.2 40% 9%; /* Distinctly elevated slate */
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 40% 9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 100% 60%; /* Electric Blue */
-    --primary-foreground: 222.2 47.4% 1.2%;
-    --secondary: 217.2 30% 16%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 30% 16%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217.2 30% 20%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 70% 40%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 30% 22%; /* Clear distinguishing border */
-    --input: 217.2 30% 22%;
-    --ring: 210 100% 60%;
+    /* Dark Theme (Apple Liquid Glass on Obsidian Graphite) */
+    --background: 222 38% 5%;
+    --foreground: 210 30% 96%;
+    --card: 222 30% 9%;
+    --card-foreground: 210 30% 96%;
+    --popover: 222 32% 9%;
+    --popover-foreground: 210 30% 96%;
+    --primary: 210 92% 60%;
+    /* Clean electric blue accent (used sparingly) */
+    --primary-foreground: 222 47% 6%;
+    --secondary: 220 22% 14%;
+    --secondary-foreground: 210 30% 95%;
+    --muted: 220 22% 14%;
+    --muted-foreground: 215 16% 64%;
+    --accent: 220 22% 18%;
+    --accent-foreground: 210 30% 96%;
+    --destructive: 0 68% 46%;
+    --destructive-foreground: 210 30% 96%;
+    --border: 220 18% 19%;
+    --input: 220 18% 19%;
+    --ring: 210 92% 60%;
   }
 }
 
@@ -94,78 +98,384 @@
   * {
     border-color: hsl(var(--border));
   }
+
   html {
     scroll-behavior: smooth;
   }
-  html, body {
-    overflow-x: hidden;
+
+  html,
+  body {
+    overflow-x: clip;
     -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
   }
+
   body {
     background-color: hsl(var(--background));
+    /* Calm matte stone canvas — subtle ambient gradient with zero bright hotspot */
+    background-image:
+      radial-gradient(ellipse 90% 55% at 15% 0%, rgba(255, 255, 255, 0.2), transparent 58%),
+      radial-gradient(ellipse 75% 50% at 88% 20%, rgba(188, 178, 164, 0.2), transparent 60%),
+      radial-gradient(ellipse 80% 55% at 50% 100%, rgba(176, 166, 152, 0.18), transparent 62%);
+    background-attachment: fixed;
     color: hsl(var(--foreground));
     font-family: var(--font-sans);
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4, h5, h6 {
+
+  .dark body {
+    /* Subtle neutral-cool optical backdrop so Apple smoked glass reads with real depth */
+    background-image:
+      radial-gradient(ellipse 85% 50% at 16% -6%, rgba(148, 172, 208, 0.14), transparent 60%),
+      radial-gradient(ellipse 65% 48% at 88% 16%, rgba(120, 140, 175, 0.09), transparent 58%),
+      radial-gradient(ellipse 75% 50% at 50% 105%, rgba(100, 120, 155, 0.08), transparent 64%);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
     font-weight: 700;
   }
-  h1 { letter-spacing: -0.04em; }
-  h2, h3 { letter-spacing: -0.02em; }
-  h4, h5, h6 { letter-spacing: -0.01em; }
-  
+
+  h1 {
+    letter-spacing: -0.04em;
+  }
+
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  h4,
+  h5,
+  h6 {
+    letter-spacing: -0.01em;
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
+
   ::-webkit-scrollbar-track {
     background: transparent;
   }
+
   ::-webkit-scrollbar-thumb {
     background: hsl(var(--muted-foreground) / 0.3);
     border-radius: 9999px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground) / 0.5);
   }
 }
 
-@layer utilities {
-  .glassmorphism {
-    @apply bg-white/50 dark:bg-white/5 backdrop-blur-[32px] backdrop-saturate-[150%] border border-white/40 dark:border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.04)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.3)];
-  }
+/* ==========================================================================
+   Design Material System
+   - Light Theme: Sculpted warm-stone Neumorphism + Skeuomorphic bevels
+   - Dark Theme:  True achromatic Apple Liquid Glass (no neon/blue borders)
+   Kept outside @layer utilities so explicit rules compile cleanly and never
+   clash with Tailwind utility shorthand.
+   ========================================================================== */
 
+/* Floating controls, pills, category overlays */
+.glassmorphism {
+  background: hsl(36 12% 88.5% / 0.88);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid hsl(34 10% 76% / 0.85);
+  box-shadow:
+    0 2px 6px rgba(40, 32, 24, 0.05),
+    0 6px 16px -6px rgba(40, 32, 24, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.dark .glassmorphism {
+  background: rgba(24, 30, 40, 0.58);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 8px 20px -8px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.05);
+}
+
+/* Primary elevated card surface:
+   - Light: grounded frosted warm-grey ceramic (NO outer white glow halo)
+   - Dark:  evenly diffused Apple iOS smoked glass (NO harsh top glare band) */
+.morphism-card {
+  position: relative;
+  isolation: isolate;
+  transform: translateZ(0);
+  background: hsl(36 11% 88.2% / 0.88);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+  border: 1px solid hsl(34 10% 76% / 0.85);
+  box-shadow:
+    0 2px 6px rgba(40, 32, 24, 0.045),
+    0 10px 24px -10px rgba(40, 32, 24, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  transition:
+    transform 340ms cubic-bezier(0.34, 1.38, 0.64, 1),
+    border-color 240ms ease-out,
+    box-shadow 260ms ease-out,
+    background-color 240ms ease-out;
+}
+
+.morphism-card::before {
+  content: none;
+}
+
+.dark .morphism-card {
+  background: rgba(20, 26, 36, 0.54);
+  backdrop-filter: blur(22px) saturate(142%);
+  -webkit-backdrop-filter: blur(22px) saturate(142%);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    0 10px 28px -12px rgba(0, 0, 0, 0.58),
+    0 2px 8px -2px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.075),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.04);
+}
+
+.dark .morphism-card::before {
+  content: none;
+}
+
+/* Hover state: grounded soft elevation in light mode, uniform frosted lift in dark mode */
+.group\/card:hover>.morphism-card,
+.morphism-card-static:hover {
+  background: hsl(36 12% 90% / 0.94);
+  border-color: hsl(34 10% 68% / 0.9);
+  box-shadow:
+    0 4px 10px -2px rgba(40, 32, 24, 0.075),
+    0 18px 34px -12px rgba(40, 32, 24, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.44);
+}
+
+.dark .group\/card:hover>.morphism-card,
+.dark .morphism-card-static:hover {
+  background: rgba(28, 36, 48, 0.62);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 18px 38px -14px rgba(0, 0, 0, 0.7),
+    0 4px 12px -4px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+}
+
+.group\/card:hover>.morphism-pop {
+  transform: translate3d(0, -4px, 0) scale(1.012);
+}
+
+/* Debossed / recessed inner wells (badges, tags, summary wells, contact rows, inputs) */
+.morphism-inset {
+  background: hsl(35 10% 83.5% / 0.85);
+  border: 1px solid hsl(34 10% 74% / 0.72);
+  box-shadow:
+    inset 0 1px 3px rgba(40, 32, 24, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.dark .morphism-inset {
+  background: rgba(255, 255, 255, 0.042);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* Tactile icon well: neutral recessed at rest -> active theme-color (--primary) indicator on hover */
+.morphism-icon-well {
+  color: hsl(24 14% 22%);
+  background: hsl(35 10% 83.5% / 0.9);
+  border: 1px solid hsl(34 10% 73% / 0.8);
+  box-shadow:
+    inset 0 1px 2px rgba(40, 32, 24, 0.08),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+  transition:
+    background-color 220ms ease-out,
+    color 200ms ease-out,
+    border-color 220ms ease-out,
+    box-shadow 240ms ease-out,
+    transform 240ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.dark .morphism-icon-well {
+  color: hsl(210 20% 86%);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.group\/row:hover .morphism-icon-well,
+.group\/card:hover .morphism-icon-well-card,
+.morphism-icon-well-interactive:hover {
+  color: #ffffff;
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  box-shadow:
+    0 5px 12px -4px hsl(var(--primary) / 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+.dark .group\/row:hover .morphism-icon-well,
+.dark .group\/card:hover .morphism-icon-well-card,
+.dark .morphism-icon-well-interactive:hover {
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  box-shadow:
+    0 5px 14px -4px hsl(var(--primary) / 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+/* Interactive tactile contact row */
+.morphism-row {
+  background: hsl(35 10% 84.5% / 0.85);
+  border: 1px solid hsl(34 10% 74% / 0.72);
+  box-shadow:
+    inset 0 1px 2px rgba(40, 32, 24, 0.07),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  transition: background-color 220ms ease-out, border-color 220ms ease-out, box-shadow 220ms ease-out;
+}
+
+.morphism-row:hover {
+  background: hsl(36 12% 89.5%);
+  border-color: hsl(34 10% 68% / 0.85);
+  box-shadow:
+    0 4px 12px -4px rgba(40, 32, 24, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+.dark .morphism-row {
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.dark .morphism-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 6px 14px -6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Scrolled navigation glass bar */
+.morphism-nav {
+  background: hsl(36 13% 90% / 0.82);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border-bottom: 1px solid rgba(42, 34, 26, 0.08);
+  box-shadow: 0 8px 24px -14px rgba(42, 34, 26, 0.15);
+}
+
+.dark .morphism-nav {
+  background: rgba(12, 16, 24, 0.72);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.6);
+}
+
+@layer utilities {
   .neumorphism {
-    @apply bg-background border border-transparent shadow-[4px_4px_15px_rgba(0,0,0,0.05),-4px_-4px_15px_rgba(255,255,255,0.8)] dark:shadow-[4px_4px_15px_rgba(0,0,0,0.4),-4px_-4px_15px_rgba(255,255,255,0.02)];
+    background-color: hsl(var(--background));
+    border: 1px solid hsl(34 10% 76% / 0.8);
+    box-shadow:
+      0 2px 6px rgba(40, 32, 24, 0.05),
+      0 8px 18px -6px rgba(40, 32, 24, 0.11),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+  .dark .neumorphism {
+    border-color: rgba(255, 255, 255, 0.075);
+    box-shadow:
+      0 8px 20px -8px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
 
   .skeuomorphism-card {
-    @apply bg-white/40 dark:bg-white/5 backdrop-blur-[40px] backdrop-saturate-[180%] border border-white/50 dark:border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.6)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.15)];
-    transition: transform 250ms var(--ease-out), filter 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
-    transform-style: preserve-3d;
+    background: hsl(36 11% 88.2% / 0.88);
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    border: 1px solid hsl(34 10% 76% / 0.85);
+    box-shadow:
+      0 2px 6px rgba(40, 32, 24, 0.045),
+      0 10px 24px -10px rgba(40, 32, 24, 0.11),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    transition: background-color 250ms var(--ease-out), border-color 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+  }
+
+  .dark .skeuomorphism-card {
+    background: rgba(20, 26, 36, 0.54);
+    backdrop-filter: blur(22px) saturate(142%);
+    -webkit-backdrop-filter: blur(22px) saturate(142%);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    box-shadow:
+      0 10px 28px -12px rgba(0, 0, 0, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.075);
   }
 
   .claymorphism {
-    @apply bg-primary/90 dark:bg-primary/80 backdrop-blur-md shadow-[8px_8px_16px_rgba(0,0,0,0.15),inset_-4px_-4px_12px_rgba(0,0,0,0.1),inset_4px_4px_12px_rgba(255,255,255,0.3)] dark:shadow-[8px_8px_16px_rgba(0,0,0,0.5),inset_-4px_-4px_12px_rgba(0,0,0,0.3),inset_4px_4px_12px_rgba(255,255,255,0.15)];
+    background-color: hsl(var(--primary) / 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+      6px 6px 14px rgba(24, 20, 16, 0.12),
+      inset -3px -3px 10px rgba(0, 0, 0, 0.1),
+      inset 3px 3px 10px rgba(255, 255, 255, 0.22);
+  }
+  .dark .claymorphism {
+    background-color: hsl(var(--primary) / 0.85);
+    box-shadow:
+      6px 6px 14px rgba(0, 0, 0, 0.45),
+      inset -3px -3px 10px rgba(0, 0, 0, 0.25),
+      inset 3px 3px 10px rgba(255, 255, 255, 0.12);
   }
 
   .claymorphism-secondary {
-    @apply bg-secondary dark:bg-secondary/80 backdrop-blur-md shadow-[6px_6px_12px_rgba(0,0,0,0.08),inset_-3px_-3px_8px_rgba(0,0,0,0.05),inset_3px_3px_8px_rgba(255,255,255,0.5)] dark:shadow-[6px_6px_12px_rgba(0,0,0,0.4),inset_-3px_-3px_8px_rgba(0,0,0,0.2),inset_3px_3px_8px_rgba(255,255,255,0.1)];
+    background-color: hsl(var(--secondary));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow:
+      5px 5px 10px rgba(24, 20, 16, 0.08),
+      inset -2px -2px 6px rgba(0, 0, 0, 0.05),
+      inset 2px 2px 6px rgba(255, 255, 255, 0.28);
+  }
+  .dark .claymorphism-secondary {
+    background-color: hsl(var(--secondary) / 0.8);
+    box-shadow:
+      5px 5px 10px rgba(0, 0, 0, 0.38),
+      inset -2px -2px 6px rgba(0, 0, 0, 0.2),
+      inset 2px 2px 6px rgba(255, 255, 255, 0.08);
   }
 
   @keyframes marquee {
-    0% { transform: translateX(0%); }
-    100% { transform: translateX(-50%); }
+    0% {
+      transform: translateX(0%);
+    }
+
+    100% {
+      transform: translateX(-50%);
+    }
   }
-  
+
   .animate-marquee {
     animation: marquee 15s linear infinite;
     display: flex;
     width: max-content;
   }
+
   .animate-marquee:hover {
     animation-play-state: paused;
   }

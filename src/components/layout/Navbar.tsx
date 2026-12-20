@@ -32,9 +32,9 @@ export function Navbar({ onOpenChat, onOpenAdmin }: NavbarProps) {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled
-        ? 'bg-white/70 dark:bg-black/50 backdrop-blur-3xl border-b border-white/50 dark:border-white/10 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] py-2 md:py-3'
-        : 'bg-transparent py-3 md:py-5'
+      className={`fixed top-0 left-0 right-0 z-50 transition-[background-color,border-color,box-shadow,padding] duration-300 ${scrolled
+        ? 'morphism-nav py-2 md:py-3'
+        : 'bg-transparent border-b border-transparent py-3 md:py-5'
         }`}
     >
       <div className="mx-auto max-w-7xl 2xl:max-w-[1400px] px-4 sm:px-6 lg:px-8">
@@ -52,7 +52,7 @@ export function Navbar({ onOpenChat, onOpenAdmin }: NavbarProps) {
                 bounce: 0.6,
                 delay: 0.1
               }}
-              className="size-8 md:size-10 rounded-full border-[2px] md:border-[3px] border-primary/90 shadow-[0_0_20px_rgba(var(--primary),0.4)] ring-2 ring-primary/20 overflow-hidden group-hover:scale-110 group-hover:-translate-y-1 transition-all duration-300 bg-background flex items-center justify-center isolate z-10 shrink-0"
+              className="size-8 md:size-10 rounded-full border-2 md:border-[2.5px] border-primary shadow-[0_3px_10px_-3px_rgba(24,20,16,0.22)] dark:shadow-[0_4px_12px_-3px_rgba(0,0,0,0.55)] overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] group-hover:scale-105 bg-secondary flex items-center justify-center isolate z-10 shrink-0"
             >
               <img src="/ai-avatar.png" alt="Logo" className="w-full h-full object-cover" />
             </motion.div>
@@ -140,7 +140,7 @@ export function Navbar({ onOpenChat, onOpenAdmin }: NavbarProps) {
                   <Lock className="size-4 mr-2" />
                   Developer Access
                 </Button>
-                <Button onClick={() => { setMobileMenuOpen(false); onOpenChat(); }} variant="default" className="w-full pl-2 shadow-md hover:shadow-primary/20">
+                <Button onClick={() => { setMobileMenuOpen(false); onOpenChat(); }} variant="default" className="w-full pl-2">
                   <div className="size-6 rounded-full overflow-hidden mr-2 border border-primary-foreground/20 shrink-0">
                     <img src="/ask-ai-icon.png?v=6" alt="AI" className="w-full h-full object-cover" />
                   </div>

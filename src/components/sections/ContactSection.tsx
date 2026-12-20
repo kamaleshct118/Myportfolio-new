@@ -16,16 +16,19 @@ export function ContactSection() {
     if (!formState.name || !formState.email || !formState.message) return;
 
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-      setFormState({ name: '', email: '', message: '' });
-      setTimeout(() => setSubmitted(false), 5000);
-    }, 800);
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${formState.name}`);
+    const body = encodeURIComponent(
+      `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
+    );
+    window.location.href = `mailto:${DEVELOPER_INFO.email}?subject=${subject}&body=${body}`;
+    setLoading(false);
+    setSubmitted(true);
+    setFormState({ name: '', email: '', message: '' });
+    setTimeout(() => setSubmitted(false), 6000);
   };
 
   return (
-    <section id="contact" className="py-24 bg-background border-t border-border">
+    <section id="contact" className="py-24 bg-transparent border-t border-border">
       <div className="mx-auto max-w-7xl 2xl:max-w-[1400px] px-4 sm:px-6 lg:px-8">
 
         <BlurFade delay={0.1}>
@@ -39,20 +42,20 @@ export function ContactSection() {
 
         <div className="grid lg:grid-cols-2 gap-6 items-start">
 
-          <BlurFade delay={0.2}>
-            <Card className="bg-background transition-all duration-500 hover:scale-[0.98] hover:border-primary/50">
+          <BlurFade delay={0.2} className="group/card relative hover:z-10">
+            <Card className="rounded-3xl morphism-card morphism-pop">
               <CardHeader>
                 <CardTitle>Direct Communication</CardTitle>
                 <CardDescription>
                   Open for full-time engineering roles and technical collaborations.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="relative z-10 space-y-4">
                 <a
                   href={`mailto:${DEVELOPER_INFO.email}`}
-                  className="flex items-center gap-4 p-4 rounded-lg border border-border bg-muted/30 hover:bg-muted transition-all duration-300 hover:scale-[0.98]"
+                  className="group/row flex items-center gap-4 p-4 rounded-xl morphism-row"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-background border border-border">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg morphism-icon-well shrink-0">
                     <Mail className="size-4" />
                   </div>
                   <div>
@@ -67,9 +70,9 @@ export function ContactSection() {
                   href={DEVELOPER_INFO.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 rounded-lg border border-border bg-muted/30 hover:bg-muted transition-all duration-300 hover:scale-[0.98]"
+                  className="group/row flex items-center gap-4 p-4 rounded-xl morphism-row"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-background border border-border">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg morphism-icon-well shrink-0">
                     <Github className="size-4" />
                   </div>
                   <div>
@@ -84,10 +87,10 @@ export function ContactSection() {
                   href={DEVELOPER_INFO.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 rounded-lg border border-border bg-muted/30 hover:bg-muted transition-all duration-300 hover:scale-[0.98]"
+                  className="group/row flex items-center gap-4 p-4 rounded-xl morphism-row"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-background border border-border">
-                    <Linkedin className="size-4 text-blue-500" />
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg morphism-icon-well shrink-0">
+                    <Linkedin className="size-4" />
                   </div>
                   <div>
                     <div className="text-xs text-muted-foreground font-mono uppercase">LinkedIn Profile</div>
@@ -97,8 +100,8 @@ export function ContactSection() {
                   </div>
                 </a>
 
-                <div className="flex items-center gap-4 p-4 rounded-lg border border-border bg-muted/30 hover:bg-muted transition-all duration-300 hover:scale-[0.98] cursor-pointer">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md bg-background border border-border">
+                <div className="flex items-center gap-4 p-4 rounded-xl morphism-inset">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg morphism-icon-well shrink-0">
                     <MapPin className="size-4" />
                   </div>
                   <div>
@@ -112,8 +115,8 @@ export function ContactSection() {
             </Card>
           </BlurFade>
 
-          <BlurFade delay={0.3}>
-            <Card className="bg-background transition-all duration-500 hover:scale-[0.98] hover:border-primary/50">
+          <BlurFade delay={0.3} className="group/card relative hover:z-10">
+            <Card className="rounded-3xl morphism-card morphism-pop">
               <CardHeader>
                 <CardTitle>Send a Message</CardTitle>
                 <CardDescription>
@@ -125,7 +128,7 @@ export function ContactSection() {
                   {submitted && (
                     <div className="rounded-lg border border-border bg-muted p-4 flex items-center gap-3 text-sm text-foreground">
                       <CheckCircle2 className="size-4" />
-                      <span>Message received! Kamalesh will reply shortly.</span>
+                      <span>Opening your email client to send this message to Kamalesh.</span>
                     </div>
                   )}
 
@@ -138,7 +141,7 @@ export function ContactSection() {
                       required
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-10 w-full rounded-xl morphism-inset px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 dark:focus-visible:ring-white/25 disabled:cursor-not-allowed disabled:opacity-50"
                       placeholder="e.g. Sarah Jenkins"
                     />
                   </div>
@@ -152,7 +155,7 @@ export function ContactSection() {
                       required
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex h-10 w-full rounded-xl morphism-inset px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 dark:focus-visible:ring-white/25 disabled:cursor-not-allowed disabled:opacity-50"
                       placeholder="sarah@company.com"
                     />
                   </div>
@@ -166,7 +169,7 @@ export function ContactSection() {
                       required
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex min-h-[104px] w-full rounded-xl morphism-inset px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/25 dark:focus-visible:ring-white/25 disabled:cursor-not-allowed disabled:opacity-50"
                       placeholder="Describe your inquiry..."
                     />
                   </div>

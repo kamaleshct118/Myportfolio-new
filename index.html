@@ -7,12 +7,24 @@
     <title>Kamalesh V | AI-Native Developer</title>
     <meta name="description" content="Portfolio of Kamalesh V, AI-Native Engineer specializing in RAG architectures, LLM orchestration, vector databases, and full-stack intelligent web systems." />
 
+    <!-- Prevent theme flash before React mounts -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('vite-ui-theme') || 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(t === 'light' ? 'light' : 'dark');
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#090b10] text-[#e2e8f0] font-sans antialiased selection:bg-[#38bdf8]/30 selection:text-[#38bdf8] min-h-screen flex flex-col overflow-x-hidden">
+  <body class="bg-background text-foreground font-sans antialiased selection:bg-primary/30 selection:text-primary min-h-screen flex flex-col">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

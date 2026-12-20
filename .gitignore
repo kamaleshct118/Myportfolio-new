@@ -1,4 +1,19 @@
+# Dependencies & build output
 node_modules/
 dist/
+.vercel/
+coverage/
+
+# Local environment files (never commit secrets)
 .env
+.env.*
+!.env.example
+*.local
+
+# Alternate package manager lockfiles (repo uses npm / package-lock.json)
+pnpm-lock.yaml
+pnpm-workspace.yaml
+
+# OS / editor noise
 .DS_Store
+Thumbs.db
