@@ -16,6 +16,7 @@ interface Message {
   namespace?: string;
   durationSec?: number;
   tokens?: number;
+  topSimilarity?: number;
 }
 
 interface AIChatModalProps {
@@ -137,6 +138,7 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
         const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         let streamNs: string | undefined;
         let streamSources: string[] = [];
+        let streamTopSim: number | undefined;
         let createdBubble = false;
 
         const upsertAssistant = (updater: (prevText: string) => string) => {
@@ -152,13 +154,20 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                 citations: streamSources,
                 timestamp: ts,
                 namespace: streamNs,
+                topSimilarity: streamTopSim,
               },
             ]);
           } else {
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
-                  ? { ...m, text: updater(m.text), citations: streamSources, namespace: streamNs }
+                  ? {
+                      ...m,
+                      text: updater(m.text),
+                      citations: streamSources,
+                      namespace: streamNs,
+                      topSimilarity: streamTopSim,
+                    }
                   : m
               )
             );
@@ -179,10 +188,15 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
               if (ev.type === 'meta') {
                 streamNs = ev.namespace;
                 streamSources = ev.sources || [];
+                if (typeof ev.top_similarity === 'number') {
+                  streamTopSim = ev.top_similarity;
+                }
                 if (createdBubble) {
                   setMessages((prev) =>
                     prev.map((m) =>
-                      m.id === assistantId ? { ...m, citations: streamSources, namespace: streamNs } : m
+                      m.id === assistantId
+                        ? { ...m, citations: streamSources, namespace: streamNs, topSimilarity: streamTopSim }
+                        : m
                     )
                   );
                 }
@@ -368,6 +382,12 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                           <>
                             <span className="opacity-40">·</span>
                             <span>~{msg.tokens} tokens</span>
+                          </>
+                        )}
+                        {typeof msg.topSimilarity === 'number' && (
+                          <>
+                            <span className="opacity-40">·</span>
+                            <span>{msg.topSimilarity}% match</span>
                           </>
                         )}
                       </>
