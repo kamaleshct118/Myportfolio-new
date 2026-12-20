@@ -283,6 +283,27 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const formatCitationLabel = (cite: string) => {
+    const rawName = cite.split(/[\\/]/).pop() || cite;
+    const stripped = rawName
+      .replace(/\.(md|pdf|txt)$/i, '')
+      .replace(/_?README$/i, '');
+    if (/resume|cv/i.test(stripped)) return 'Resume';
+    const acronyms = new Set(['ai', 'rag', 'api', 'llm', 'imdb', 'sql', 'pdf', 'ui']);
+    const words = stripped
+      .replace(/[_-]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) =>
+        acronyms.has(w.toLowerCase())
+          ? w.toUpperCase()
+          : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
+      );
+    const label = words.join(' ');
+    return label.length > 22 ? `${label.slice(0, 20).trimEnd()}…` : label || 'Source';
+  };
+
   const buildCitationPrompt = (cite: string) => {
     const rawName = cite.split(/[\\/]/).pop() || cite;
     const cleanName = rawName.replace('_README', '').replace(/\.(md|pdf|txt)$/i, '');
@@ -373,21 +394,24 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                 </div>
 
                 {msg.citations && msg.citations.length > 0 && (
-                  <div className="mt-3 pt-2.5 border-t border-border flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[10px] text-muted-foreground font-semibold uppercase">Citations:</span>
+                  <div className="mt-3 pt-2.5 border-t border-border/70 flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-[10px] text-muted-foreground font-medium uppercase tracking-wide mr-0.5">
+                      Sources
+                    </span>
                     {msg.citations.map((cite, idx) => (
                       <Badge
                         key={idx}
                         variant="outline"
+                        title={cite.split(/[\\/]/).pop() || cite}
                         onClick={() => !isTyping && handleSend(buildCitationPrompt(cite))}
-                        className={`text-[10px] py-0 px-2 font-mono border-primary/30 text-primary bg-primary/5 transition-all duration-300 shadow-sm ${
+                        className={`rounded-md text-[11px] font-sans font-medium py-0.5 px-2 max-w-[180px] truncate border-primary/25 text-primary bg-primary/[0.06] transition-colors ${
                           isTyping
                             ? 'opacity-50 pointer-events-none'
                             : 'cursor-pointer hover:bg-primary/15 hover:border-primary/45'
                         }`}
                       >
-                        <FileText className="size-2.5 mr-1" />
-                        {cite.split(/[\\/]/).pop()?.replace(/\.(md|pdf|txt)$/i, '')}
+                        <FileText className="size-2.5 mr-1 shrink-0" />
+                        <span className="truncate">{formatCitationLabel(cite)}</span>
                       </Badge>
                     ))}
                   </div>
