@@ -13,7 +13,17 @@ interface ProjectsSectionProps {
   onAskAI: (project: Project) => void;
 }
 
-function ProjectImage({ src, alt, category }: { src: string; alt: string; category: string }) {
+function ProjectImage({
+  src,
+  alt,
+  category,
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  category: string;
+  priority?: boolean;
+}) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
 
@@ -27,12 +37,11 @@ function ProjectImage({ src, alt, category }: { src: string; alt: string; catego
         <img
           src={src}
           alt={alt}
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
-          className={`relative z-10 object-cover w-full h-full md:grayscale-[10%] md:group-hover:grayscale-0 transition-all duration-500 ${
-            loaded ? 'opacity-100' : 'opacity-0'
-          }`}
-          style={{ transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)' }}
+          className="relative z-10 object-cover w-full h-full"
         />
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center text-muted-foreground/60 gap-2">
@@ -200,9 +209,24 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
                 {filteredProjects.map((project, idx) => (
-                  <BlurFade key={project.id} delay={0.2 + idx * 0.1} className="group/card relative hover:z-10">
+                  <BlurFade
+                    key={project.id}
+                    delay={Math.min(idx * 0.04, 0.16)}
+                    duration={0.25}
+                    yOffset={12}
+                    variant={{
+                      hidden: { y: 12, opacity: 0 },
+                      visible: { y: 0, opacity: 1 },
+                    }}
+                    className="group/card relative hover:z-10"
+                  >
                     <Card className="group h-full flex flex-col rounded-2xl overflow-hidden morphism-card morphism-pop">
-                      <ProjectImage src={project.imageUrl} alt={project.title} category={project.category} />
+                      <ProjectImage
+                        src={project.imageUrl}
+                        alt={project.title}
+                        category={project.category}
+                        priority={idx < 2}
+                      />
 
                       <CardHeader className="pt-4 pb-2 px-5 relative z-10">
                         <CardTitle className="text-lg font-heading leading-tight">{project.title}</CardTitle>
