@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { Send, User, Sparkles, FileText, Check, Copy } from 'lucide-react';
+import { Send, User, Loader2, FileText, Check, Copy } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +14,8 @@ interface Message {
   citations?: string[];
   timestamp: string;
   namespace?: string;
+  durationSec?: number;
+  tokens?: number;
 }
 
 interface AIChatModalProps {
@@ -41,11 +43,24 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
 
   const [inputQuery, setInputQuery] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [thinkingSec, setThinkingSec] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const lastInitialQueryRef = useRef<string | null>(null);
   const messagesRef = useRef<Message[]>(messages);
   messagesRef.current = messages;
+
+  useEffect(() => {
+    if (!isTyping) {
+      setThinkingSec(0);
+      return;
+    }
+    const start = performance.now();
+    const id = window.setInterval(() => {
+      setThinkingSec((performance.now() - start) / 1000);
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [isTyping]);
 
   const handleSend = useCallback(async (textToSend?: string) => {
     const text = (textToSend ?? inputQuery).trim();
@@ -69,6 +84,12 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
     setMessages((prev) => [...prev, userMsg]);
     if (!textToSend) setInputQuery('');
     setIsTyping(true);
+    const requestStartedAt = performance.now();
+
+    const estimateTokens = (s: string) => {
+      const cleaned = s.trim();
+      return cleaned ? Math.max(1, Math.ceil(cleaned.length / 4)) : 0;
+    };
 
     const appendErrorMsg = (errText: string) => {
       setMessages((prev) => [
@@ -192,17 +213,31 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
         if (buffer.trim()) {
           processEventBlock(buffer.trim());
         }
+        const elapsedSec = (performance.now() - requestStartedAt) / 1000;
+        if (createdBubble) {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId
+                ? { ...m, durationSec: elapsedSec, tokens: estimateTokens(m.text) }
+                : m
+            )
+          );
+        }
       } else {
         const data = await res.json();
+        const elapsedSec = (performance.now() - requestStartedAt) / 1000;
+        const answerText = data.answer || '';
         setMessages((prev) => [
           ...prev,
           {
             id: `${Date.now()}-a`,
             sender: 'assistant',
-            text: data.answer,
+            text: answerText,
             citations: data.sources || [],
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             namespace: data.namespace,
+            durationSec: elapsedSec,
+            tokens: estimateTokens(answerText),
           },
         ]);
       }
@@ -324,8 +359,22 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                   </div>
                 )}
 
-                <div className={`mt-1.5 flex items-center justify-between text-[10px] font-mono leading-none ${msg.sender === 'user' ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
-                  <span>{msg.timestamp}</span>
+                <div className={`mt-2 flex items-center justify-between gap-3 text-[10px] font-mono leading-none ${msg.sender === 'user' ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {msg.sender === 'assistant' && typeof msg.durationSec === 'number' ? (
+                      <>
+                        <span>{msg.durationSec.toFixed(1)}s</span>
+                        {typeof msg.tokens === 'number' && msg.tokens > 0 && (
+                          <>
+                            <span className="opacity-40">·</span>
+                            <span>~{msg.tokens} tokens</span>
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <span>{msg.timestamp}</span>
+                    )}
+                  </div>
                   {msg.sender === 'assistant' && (
                     <button
                       onClick={() => copyToClipboard(msg.id, msg.text)}
@@ -347,20 +396,16 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
           ))}
 
           {isTyping && (
-            <div className="flex items-start gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="flex items-start gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
               <div className="size-8 rounded-full bg-background border border-border flex items-center justify-center shrink-0 mt-0.5 shadow-md overflow-hidden">
-                <img src="/ask-ai-icon.png?v=6" alt="AI" className="w-full h-full object-cover animate-pulse" />
+                <img src="/ask-ai-icon.png?v=6" alt="AI" className="w-full h-full object-cover" />
               </div>
-              <div className="rounded-2xl rounded-tl-none morphism-inset px-4 py-3 flex flex-col gap-2 min-w-[160px]">
-                <div className="flex items-center gap-2 text-[11px] font-semibold tracking-wider uppercase text-primary/80">
-                  <Sparkles className="size-3 animate-spin" />
-                  Synthesizing
-                </div>
-                <div className="flex space-x-1.5 items-center pl-1 h-3">
-                  <div className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-                  <div className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-                  <div className="w-1.5 h-1.5 bg-primary/60 rounded-full animate-bounce"></div>
-                </div>
+              <div className="rounded-2xl rounded-tl-none morphism-inset px-4 py-3 flex items-center gap-2.5 text-xs text-muted-foreground">
+                <Loader2 className="size-4 text-primary animate-spin shrink-0" />
+                <span className="font-medium text-foreground/85">Thinking…</span>
+                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                  {thinkingSec.toFixed(1)}s
+                </span>
               </div>
             </div>
           )}
