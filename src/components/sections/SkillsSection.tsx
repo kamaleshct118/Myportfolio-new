@@ -85,7 +85,7 @@ export function SkillsSection() {
                         </div>
                         <CardTitle className="text-xl font-semibold tracking-tight">{category.title}</CardTitle>
                       </div>
-                      <span className="text-xs font-mono morphism-inset text-muted-foreground px-2.5 py-1 rounded-md">
+                      <span className="inline-flex items-center justify-center min-w-[116px] text-center text-xs font-mono morphism-inset text-muted-foreground px-2.5 py-1 rounded-md shrink-0 whitespace-nowrap">
                         {category.skills.length} Stack Items
                       </span>
                     </div>
@@ -104,7 +104,7 @@ export function SkillsSection() {
                             </div>
                             <span className="text-sm font-medium text-foreground/90 transition-colors duration-200 group-hover/row:text-primary">{skill.name}</span>
                           </div>
-                          <span className="text-xs text-muted-foreground font-mono morphism-inset px-2.5 py-1 rounded-md transition-colors duration-200 group-hover/row:text-foreground">
+                          <span className="inline-flex items-center justify-center min-w-[116px] text-center text-xs text-muted-foreground font-mono morphism-inset px-2.5 py-1 rounded-md shrink-0 whitespace-nowrap transition-colors duration-200 group-hover/row:text-foreground">
                             {skill.tag}
                           </span>
                         </div>
