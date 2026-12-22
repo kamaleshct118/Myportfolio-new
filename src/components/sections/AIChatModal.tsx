@@ -75,10 +75,11 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
     };
 
     const historyList = messagesRef.current
-      .filter((m) => m.id !== 'welcome')
+      .filter((m) => m.id !== 'welcome' && !m.id.endsWith('-e'))
+      .slice(-6)
       .map((m) => ({
         sender: m.sender,
-        text: m.text,
+        text: m.text.slice(0, 1800),
         namespace: m.namespace,
       }));
 
@@ -129,7 +130,14 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
         return;
       }
       if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+        const errBody = await res.json().catch(() => null);
+        const detail = errBody?.detail
+          ? typeof errBody.detail === 'string'
+            ? errBody.detail
+            : `Request validation failed (HTTP ${res.status})`
+          : `HTTP ${res.status}`;
+        appendErrorMsg(`Request failed: ${detail}. Please try again.`);
+        return;
       }
 
       const contentType = res.headers.get('content-type') || '';
