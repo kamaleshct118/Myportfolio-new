@@ -5,10 +5,34 @@ import { BlurFade } from '@/components/ui/blur-fade';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Github } from '@/components/ui/github-icon';
-import { ArrowRight, FolderGit2, RefreshCw, FileText, LayoutTemplate, Loader2, AlertCircle, Sparkles, ExternalLink } from 'lucide-react';
+import { ArrowRight, FolderGit2, RefreshCw, FileText, LayoutTemplate, Loader2, AlertCircle, Sparkles, ExternalLink, Layers, CheckCircle2, Compass, Lightbulb } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+
+interface ProjectCaseStudy {
+  headline?: string;
+  overview: string;
+  problem?: string;
+  pipeline?: { step: string; detail: string }[];
+  features?: { title: string; detail: string }[];
+  engineering_notes?: string[];
+  future_work?: string[];
+}
+
+function parseCaseStudy(raw: string): ProjectCaseStudy | null {
+  const trimmed = (raw || '').trim();
+  if (!trimmed.startsWith('{')) return null;
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (parsed && typeof parsed === 'object' && typeof parsed.overview === 'string' && parsed.overview.trim()) {
+      return parsed as ProjectCaseStudy;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 interface ProjectsSectionProps {
   onAskAI: (project: Project, customPrompt?: string) => void;
@@ -122,8 +146,10 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
       const data = await res.json();
       const transformed: Project[] = (data.projects || []).map((p: any) => {
         const rawSummary: string = p.summary || '';
+        const caseStudy = parseCaseStudy(rawSummary);
+        const cardSource = caseStudy ? caseStudy.headline || caseStudy.overview : rawSummary;
         const shortDesc =
-          rawSummary.length > 160 ? `${rawSummary.substring(0, 160).trimEnd()}...` : rawSummary;
+          cardSource.length > 165 ? `${cardSource.substring(0, 165).trimEnd()}...` : cardSource;
 
         return {
           id: p.id.toString(),
@@ -314,7 +340,9 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
         )}
       </div>
 
-      {selectedProject && (
+      {selectedProject && (() => {
+        const caseStudy = parseCaseStudy(selectedProject.longDescription);
+        return (
         <Dialog
           isOpen={!!selectedProject}
           onClose={() => setSelectedProject(null)}
@@ -322,7 +350,7 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
           description={selectedProject.category}
           className="max-w-4xl"
         >
-          <div className="flex flex-col max-h-[76vh]">
+          <div className="flex flex-col max-h-[78vh]">
             <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border/70 shrink-0">
               <button
                 type="button"
@@ -334,7 +362,7 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
                 }`}
               >
                 <LayoutTemplate className="size-3.5" />
-                Overview
+                Case Study
               </button>
               <button
                 type="button"
@@ -346,11 +374,11 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
                 }`}
               >
                 <FileText className="size-3.5" />
-                Full README
+                Raw README
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto pr-1 space-y-6">
+            <div className="flex-1 overflow-y-auto pr-1.5 space-y-6">
               {modalTab === 'overview' ? (
                 <>
                   {selectedProject.imageUrl && (
@@ -363,16 +391,123 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
                     </div>
                   )}
 
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-2 font-heading">What It Does</h4>
-                    <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
-                      {selectedProject.longDescription || 'No summary available yet. Open the Full README tab for complete details.'}
-                    </p>
-                  </div>
+                  {caseStudy ? (
+                    <div className="space-y-6">
+                      <div>
+                        <h4 className="font-semibold text-foreground mb-2 font-heading text-base">Overview</h4>
+                        <p className="text-muted-foreground text-sm leading-relaxed">
+                          {caseStudy.overview}
+                        </p>
+                      </div>
+
+                      {caseStudy.problem && (
+                        <div className="p-4 rounded-xl border border-primary/20 bg-primary/[0.04]">
+                          <h4 className="font-semibold text-foreground mb-1.5 font-heading text-sm flex items-center gap-2">
+                            <Compass className="size-4 text-primary shrink-0" />
+                            The Problem It Solves
+                          </h4>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {caseStudy.problem}
+                          </p>
+                        </div>
+                      )}
+
+                      {caseStudy.pipeline && caseStudy.pipeline.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-foreground mb-3 font-heading text-base flex items-center gap-2">
+                            <Layers className="size-4 text-primary shrink-0" />
+                            How It Works
+                          </h4>
+                          <div className="space-y-2.5">
+                            {caseStudy.pipeline.map((stage, idx) => (
+                              <div
+                                key={idx}
+                                className="flex gap-3.5 p-3.5 rounded-xl border border-border/70 bg-muted/25"
+                              >
+                                <div className="size-7 rounded-lg bg-primary/12 border border-primary/25 text-primary font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                  {String(idx + 1).padStart(2, '0')}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="font-semibold text-sm text-foreground mb-0.5">
+                                    {stage.step}
+                                  </div>
+                                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                                    {stage.detail}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {caseStudy.features && caseStudy.features.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-foreground mb-3 font-heading text-base flex items-center gap-2">
+                            <CheckCircle2 className="size-4 text-primary shrink-0" />
+                            Key Capabilities
+                          </h4>
+                          <div className="grid sm:grid-cols-2 gap-3">
+                            {caseStudy.features.map((feat, idx) => (
+                              <div
+                                key={idx}
+                                className="p-3.5 rounded-xl border border-border/70 bg-background/60 space-y-1"
+                              >
+                                <div className="font-semibold text-sm text-foreground">{feat.title}</div>
+                                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                                  {feat.detail}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {caseStudy.engineering_notes && caseStudy.engineering_notes.length > 0 && (
+                        <div>
+                          <h4 className="font-semibold text-foreground mb-2.5 font-heading text-base flex items-center gap-2">
+                            <Lightbulb className="size-4 text-primary shrink-0" />
+                            Key Engineering Decisions
+                          </h4>
+                          <ul className="space-y-2 text-sm text-muted-foreground">
+                            {caseStudy.engineering_notes.map((note, idx) => (
+                              <li key={idx} className="flex gap-2.5 leading-relaxed">
+                                <span className="text-primary font-bold mt-0.5 shrink-0">•</span>
+                                <span>{note}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {caseStudy.future_work && caseStudy.future_work.length > 0 && (
+                        <div className="pt-1">
+                          <h4 className="font-semibold text-foreground mb-2 font-heading text-sm">
+                            Planned Next Steps
+                          </h4>
+                          <ul className="space-y-1.5 text-xs sm:text-sm text-muted-foreground">
+                            {caseStudy.future_work.map((item, idx) => (
+                              <li key={idx} className="flex gap-2 leading-relaxed">
+                                <span className="text-muted-foreground/70 shrink-0">→</span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2 font-heading">Overview</h4>
+                      <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
+                        {selectedProject.longDescription || 'No summary available yet. Open the Raw README tab for complete details.'}
+                      </p>
+                    </div>
+                  )}
 
                   {selectedProject.tags.length > 0 && (
                     <div>
-                      <h4 className="font-semibold text-foreground mb-2.5 font-heading">Tech Stack</h4>
+                      <h4 className="font-semibold text-foreground mb-2.5 font-heading text-sm">Core Stack</h4>
                       <div className="flex flex-wrap gap-2">
                         {selectedProject.tags.map((tag) => (
                           <span
@@ -387,7 +522,7 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
                   )}
 
                   <div className="pt-1">
-                    <h4 className="font-semibold text-foreground mb-2.5 font-heading flex items-center gap-1.5">
+                    <h4 className="font-semibold text-foreground mb-2.5 font-heading text-sm flex items-center gap-1.5">
                       <Sparkles className="size-4 text-primary" />
                       Explore with AI
                     </h4>
@@ -439,7 +574,7 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
                   )}
                 </div>
               ) : (
-                <div className="rounded-xl border border-border/70 bg-muted/20 p-5 text-sm leading-relaxed text-foreground/90">
+                <div className="rounded-xl border border-border/70 bg-muted/20 p-5 text-sm leading-relaxed text-foreground/90 whitespace-pre-line">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
@@ -511,7 +646,8 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
             </div>
           </div>
         </Dialog>
-      )}
+        );
+      })()}
     </section>
   );
 }

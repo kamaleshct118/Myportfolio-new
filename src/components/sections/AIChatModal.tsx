@@ -304,15 +304,6 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
     return label.length > 22 ? `${label.slice(0, 20).trimEnd()}…` : label || 'Source';
   };
 
-  const buildCitationPrompt = (cite: string) => {
-    const rawName = cite.split(/[\\/]/).pop() || cite;
-    const cleanName = rawName.replace('_README', '').replace(/\.(md|pdf|txt)$/i, '');
-    if (/resume|cv/i.test(cleanName)) {
-      return "Tell me more about Kamalesh's experience, skills, and background from his resume.";
-    }
-    return `Tell me more about the technical architecture, features, and implementation of the ${cleanName} project.`;
-  };
-
   return (
     <Dialog
       isOpen={isOpen}
@@ -403,12 +394,7 @@ export function AIChatModal({ isOpen, onClose, initialQuery }: AIChatModalProps)
                         key={idx}
                         variant="outline"
                         title={cite.split(/[\\/]/).pop() || cite}
-                        onClick={() => !isTyping && handleSend(buildCitationPrompt(cite))}
-                        className={`rounded-md text-[11px] font-sans font-medium py-0.5 px-2 max-w-[180px] truncate border-primary/25 text-primary bg-primary/[0.06] transition-colors ${
-                          isTyping
-                            ? 'opacity-50 pointer-events-none'
-                            : 'cursor-pointer hover:bg-primary/15 hover:border-primary/45'
-                        }`}
+                        className="rounded-md text-[11px] font-sans font-medium py-0.5 px-2 max-w-[180px] truncate border-primary/25 text-primary bg-primary/[0.06]"
                       >
                         <FileText className="size-2.5 mr-1 shrink-0" />
                         <span className="truncate">{formatCitationLabel(cite)}</span>
