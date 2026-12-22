@@ -34,8 +34,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const handleAskAIAboutProject = (project: Project) => {
-    handleOpenChat(`What makes the ${project.title} project unique, what specific problem does it solve, and why did you build it?`);
+  const handleAskAIAboutProject = (project: Project, customPrompt?: string) => {
+    handleOpenChat(
+      customPrompt ||
+        `Can you explain what ${project.title} solves, how the overall architecture flows, and what makes it useful?`
+    );
   };
 
   const handleExploreProjects = () => {

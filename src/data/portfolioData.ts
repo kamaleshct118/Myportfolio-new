@@ -8,6 +8,7 @@ export interface Project {
   tags: string[];
   githubUrl: string;
   demoUrl?: string;
+  readmeUrl?: string;
   highlights: string[];
   architectureNotes: string;
   featured: boolean;

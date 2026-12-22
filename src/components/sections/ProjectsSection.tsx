@@ -5,12 +5,13 @@ import { BlurFade } from '@/components/ui/blur-fade';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Github } from '@/components/ui/github-icon';
-import { ArrowRight, FolderGit2, RefreshCw } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowRight, FolderGit2, RefreshCw, FileText, LayoutTemplate, Loader2, AlertCircle, Sparkles, ExternalLink } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface ProjectsSectionProps {
-  onAskAI: (project: Project) => void;
+  onAskAI: (project: Project, customPrompt?: string) => void;
 }
 
 function ProjectImage({
@@ -60,9 +61,49 @@ function ProjectImage({
 export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [modalTab, setModalTab] = useState<'overview' | 'readme'>('overview');
+  const [readmeCache, setReadmeCache] = useState<Record<string, string>>({});
+  const [readmeLoading, setReadmeLoading] = useState(false);
+  const [readmeError, setReadmeError] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
+
+  const openProjectDetails = (project: Project) => {
+    setSelectedProject(project);
+    setModalTab('overview');
+    setReadmeError(null);
+  };
+
+  const loadReadmeForProject = useCallback(async (project: Project) => {
+    if (readmeCache[project.id]) {
+      setReadmeError(null);
+      return;
+    }
+    if (!project.readmeUrl) {
+      setReadmeError('No README document is attached to this project.');
+      return;
+    }
+    setReadmeLoading(true);
+    setReadmeError(null);
+    try {
+      const res = await fetch(project.readmeUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      setReadmeCache((prev) => ({ ...prev, [project.id]: text }));
+    } catch {
+      setReadmeError('Could not load the project README right now. Please try again.');
+    } finally {
+      setReadmeLoading(false);
+    }
+  }, [readmeCache]);
+
+  const handleSelectTab = (tab: 'overview' | 'readme') => {
+    setModalTab(tab);
+    if (tab === 'readme' && selectedProject) {
+      loadReadmeForProject(selectedProject);
+    }
+  };
 
   const fetchProjects = useCallback(async () => {
     setIsLoading(true);
@@ -99,16 +140,9 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
           tags: p.tags || [],
           githubUrl: p.links?.github || '',
           demoUrl: p.links?.demo || '',
-          highlights:
-            p.tags && p.tags.length > 0
-              ? p.tags.slice(0, 3).map((t: string, i: number) => {
-                  const prefixes = ['Primary Architecture:', 'Core Infrastructure:', 'Key Integration:'];
-                  return `${prefixes[i % prefixes.length]} ${t}`;
-                })
-              : ['Full-Stack Implementation', 'High Performance UI', 'Scalable Architecture'],
-          architectureNotes: `Designed as a production-grade system, ${p.title} utilizes ${
-            p.tags && p.tags.length > 0 ? p.tags.join(', ') : 'a modern technology stack'
-          } to ensure scalable, high-fidelity performance and reliable data orchestration.`,
+          readmeUrl: resolveMediaUrl(p.readme_url),
+          highlights: [],
+          architectureNotes: '',
           featured: true,
         };
       });
@@ -251,7 +285,7 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
                       </CardContent>
 
                       <CardFooter className="flex items-center justify-between gap-3 pt-1 pb-4 px-5 relative z-10">
-                        <button onClick={() => setSelectedProject(project)} className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1 group/btn">
+                        <button onClick={() => openProjectDetails(project)} className="text-sm font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1 group/btn">
                           View Details <ArrowRight className="size-3.5 group-hover/btn:translate-x-1 transition-transform" />
                         </button>
                         <div className="flex gap-2.5">
@@ -286,45 +320,164 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
           onClose={() => setSelectedProject(null)}
           title={selectedProject.title}
           description={selectedProject.category}
-          className="max-w-3xl"
+          className="max-w-4xl"
         >
-          <div className="space-y-6">
-            {selectedProject.imageUrl && (
-              <div className="relative aspect-[21/9] rounded-lg overflow-hidden border border-border shadow-sm bg-muted">
-                <img
-                  src={selectedProject.imageUrl}
-                  alt={selectedProject.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
-
-            <div>
-              <h4 className="font-semibold text-foreground mb-2 font-heading">Overview</h4>
-              <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">{selectedProject.longDescription}</p>
+          <div className="flex flex-col max-h-[76vh]">
+            <div className="flex items-center gap-2 pb-3 mb-4 border-b border-border/70 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleSelectTab('overview')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  modalTab === 'overview'
+                    ? 'bg-primary/12 text-primary border border-primary/25'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent'
+                }`}
+              >
+                <LayoutTemplate className="size-3.5" />
+                Overview
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab('readme')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  modalTab === 'readme'
+                    ? 'bg-primary/12 text-primary border border-primary/25'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60 border border-transparent'
+                }`}
+              >
+                <FileText className="size-3.5" />
+                Full README
+              </button>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-6">
-              <div>
-                <h4 className="font-semibold text-foreground mb-3 font-heading">Technical Highlights</h4>
-                <ul className="space-y-2 text-sm text-muted-foreground">
-                  {selectedProject.highlights.map((h, i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="text-primary mt-0.5">•</span>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h4 className="font-semibold text-foreground mb-3 font-heading">Architecture Notes</h4>
-                <div className="bg-muted/50 rounded-lg p-4 text-sm text-muted-foreground font-mono shadow-sm border border-border/50">
-                  {selectedProject.architectureNotes}
+            <div className="flex-1 overflow-y-auto pr-1 space-y-6">
+              {modalTab === 'overview' ? (
+                <>
+                  {selectedProject.imageUrl && (
+                    <div className="relative aspect-[21/9] rounded-xl overflow-hidden border border-border shadow-sm bg-muted">
+                      <img
+                        src={selectedProject.imageUrl}
+                        alt={selectedProject.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <h4 className="font-semibold text-foreground mb-2 font-heading">What It Does</h4>
+                    <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
+                      {selectedProject.longDescription || 'No summary available yet. Open the Full README tab for complete details.'}
+                    </p>
+                  </div>
+
+                  {selectedProject.tags.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold text-foreground mb-2.5 font-heading">Tech Stack</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedProject.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="text-xs font-medium morphism-inset text-foreground/85 px-3 py-1 rounded-full"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="pt-1">
+                    <h4 className="font-semibold text-foreground mb-2.5 font-heading flex items-center gap-1.5">
+                      <Sparkles className="size-4 text-primary" />
+                      Explore with AI
+                    </h4>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        {
+                          label: 'How does it work?',
+                          prompt: `Explain in plain English what ${selectedProject.title} does and how it works conceptually.`,
+                        },
+                        {
+                          label: 'Architecture flow',
+                          prompt: `Walk me through the high-level architecture flow of ${selectedProject.title} and why each stage exists.`,
+                        },
+                        {
+                          label: 'Problem it solves',
+                          prompt: `What real problem does ${selectedProject.title} solve and how is it useful in practice?`,
+                        },
+                      ].map((q) => (
+                        <button
+                          key={q.label}
+                          type="button"
+                          onClick={() => {
+                            const proj = selectedProject;
+                            setSelectedProject(null);
+                            onAskAI(proj, q.prompt);
+                          }}
+                          className="text-xs bg-muted/50 border border-border hover:border-primary/40 hover:bg-primary/10 text-muted-foreground hover:text-primary rounded-full px-3.5 py-1.5 transition-colors"
+                        >
+                          {q.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              ) : readmeLoading ? (
+                <div className="py-16 flex flex-col items-center justify-center gap-3 text-muted-foreground">
+                  <Loader2 className="size-7 animate-spin text-primary" />
+                  <span className="text-sm">Loading README…</span>
                 </div>
-              </div>
+              ) : readmeError ? (
+                <div className="py-10 px-6 rounded-xl border border-destructive/30 bg-destructive/5 text-center space-y-3">
+                  <AlertCircle className="size-7 text-destructive mx-auto" />
+                  <p className="text-sm text-destructive">{readmeError}</p>
+                  {selectedProject.readmeUrl && (
+                    <Button variant="outline" size="sm" onClick={() => loadReadmeForProject(selectedProject)}>
+                      <RefreshCw className="size-3.5 mr-1.5" />
+                      Retry
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-border/70 bg-muted/20 p-5 text-sm leading-relaxed text-foreground/90">
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      h1: ({ node, ...props }) => <h1 className="text-xl font-bold font-heading text-foreground mt-2 mb-3 pb-2 border-b border-border/60" {...props} />,
+                      h2: ({ node, ...props }) => <h2 className="text-lg font-bold font-heading text-foreground mt-5 mb-2 pb-1 border-b border-border/40" {...props} />,
+                      h3: ({ node, ...props }) => <h3 className="text-base font-semibold text-foreground mt-4 mb-1.5" {...props} />,
+                      p: ({ node, ...props }) => <p className="mb-3 last:mb-0 text-muted-foreground leading-relaxed" {...props} />,
+                      ul: ({ node, ...props }) => <ul className="list-disc pl-5 mb-3 space-y-1 text-muted-foreground" {...props} />,
+                      ol: ({ node, ...props }) => <ol className="list-decimal pl-5 mb-3 space-y-1 text-muted-foreground" {...props} />,
+                      li: ({ node, ...props }) => <li className="leading-relaxed" {...props} />,
+                      blockquote: ({ node, ...props }) => <blockquote className="border-l-2 border-primary/50 pl-3 italic text-muted-foreground my-3" {...props} />,
+                      a: ({ node, ...props }) => <a className="text-primary underline underline-offset-2 hover:text-primary/80" target="_blank" rel="noopener noreferrer" {...props} />,
+                      table: ({ node, ...props }) => (
+                        <div className="my-3 w-full overflow-x-auto rounded-xl border border-border/80 bg-background/60 shadow-sm">
+                          <table className="w-full min-w-[520px] border-collapse text-left text-xs" {...props} />
+                        </div>
+                      ),
+                      thead: ({ node, ...props }) => <thead className="bg-muted/80 text-foreground border-b border-border" {...props} />,
+                      tbody: ({ node, ...props }) => <tbody className="divide-y divide-border/60" {...props} />,
+                      tr: ({ node, ...props }) => <tr className="even:bg-muted/25" {...props} />,
+                      th: ({ node, ...props }) => <th className="px-3 py-2 font-semibold text-foreground whitespace-nowrap border-r border-border/50 last:border-r-0" {...props} />,
+                      td: ({ node, ...props }) => <td className="px-3 py-2 align-top text-muted-foreground whitespace-pre-line border-r border-border/40 last:border-r-0" {...props} />,
+                      pre: ({ node, ...props }) => <pre className="bg-background border border-border rounded-lg p-3.5 overflow-x-auto text-xs font-mono my-3" {...props} />,
+                      code: ({ node, className, ...props }) =>
+                        className ? (
+                          <code className={`font-mono text-xs ${className}`} {...props} />
+                        ) : (
+                          <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-[11px] text-foreground" {...props} />
+                        ),
+                    }}
+                  >
+                    {(readmeCache[selectedProject.id] || '').replace(/<br\s*\/?>/gi, '\n')}
+                  </ReactMarkdown>
+                </div>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-border">
+            <div className="flex flex-wrap items-center gap-3 pt-4 mt-4 border-t border-border shrink-0">
               {selectedProject.githubUrl && selectedProject.githubUrl !== '#' && (
                 <a href={selectedProject.githubUrl} target="_blank" rel="noopener noreferrer">
                   <Button>
@@ -335,7 +488,10 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
               )}
               {selectedProject.demoUrl && (
                 <a href={selectedProject.demoUrl} target="_blank" rel="noopener noreferrer">
-                  <Button variant="outline">Live Demo</Button>
+                  <Button variant="outline">
+                    <ExternalLink className="size-4 mr-2" />
+                    Live Demo
+                  </Button>
                 </a>
               )}
               <Button
@@ -345,12 +501,12 @@ export function ProjectsSection({ onAskAI }: ProjectsSectionProps) {
                   setSelectedProject(null);
                   onAskAI(proj);
                 }}
-                className="pl-2"
+                className="pl-2 ml-auto"
               >
                 <div className="size-5 rounded-full overflow-hidden mr-2 shrink-0 border border-primary/20">
                   <img src="/ask-ai-icon.png?v=6" alt="AI" className="w-full h-full object-cover" />
                 </div>
-                Ask AI About Architecture
+                Ask AI About Project
               </Button>
             </div>
           </div>
