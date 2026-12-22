@@ -1,0 +1,17 @@
+name: Keep Hugging Face Backend Awake
+
+on:
+  schedule:
+    # Runs every 12 hours (UTC) to prevent HF Space 48h inactivity sleep
+    - cron: '0 */12 * * *'
+  workflow_dispatch: # Allows manual trigger from the Actions tab
+
+jobs:
+  ping-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping HF Space root health endpoint (zero Neon DB cost)
+        run: |
+          status=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 "https://qweedsdcbb-myportfolio-backend.hf.space/")
+          echo "HF Space responded with HTTP $status"
+          test "$status" -ge 200 -a "$status" -lt 400
