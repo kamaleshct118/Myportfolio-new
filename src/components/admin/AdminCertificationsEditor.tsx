@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Edit3, X, Trash2, Upload, Loader2, Award, AlertCircle } from 'lucide-react';
+import { Plus, Edit3, X, Trash2, Upload, Loader2, Award, AlertCircle, FileText } from 'lucide-react';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { DEVELOPER_INFO } from '@/data/portfolioData';
 import { API_BASE_URL, resolveMediaUrl } from '@/config';
@@ -28,7 +28,7 @@ export function AdminCertificationsEditor({ onUnauthorized }: { onUnauthorized?:
   const [imagePreview, setImagePreview] = useState<string>('');
 
   useEffect(() => {
-    if (!imageFile) {
+    if (!imageFile || imageFile.type === 'application/pdf' || imageFile.name.toLowerCase().endsWith('.pdf')) {
       setImagePreview('');
       return;
     }
@@ -206,7 +206,7 @@ export function AdminCertificationsEditor({ onUnauthorized }: { onUnauthorized?:
               <Card key={cert.id} className="skeuomorphism-card overflow-hidden">
                 <div className="flex flex-col sm:flex-row p-4 gap-4 items-start sm:items-center">
                   {imgSrc ? (
-                    <img src={imgSrc} alt={cert.title} className="w-full sm:w-24 h-32 sm:h-16 object-cover rounded shadow-sm border border-border shrink-0" />
+                    <img src={imgSrc} alt={cert.title} className="w-full sm:w-24 h-32 sm:h-16 object-contain bg-muted/30 rounded shadow-sm border border-border shrink-0" />
                   ) : (
                     <div className="w-full sm:w-24 h-32 sm:h-16 bg-muted/50 rounded flex items-center justify-center border border-dashed border-border/50 text-xs text-muted-foreground shrink-0">
                       No Image
@@ -280,23 +280,28 @@ export function AdminCertificationsEditor({ onUnauthorized }: { onUnauthorized?:
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold">Certificate Image (Optional)</label>
+                  <label className="text-sm font-semibold">Certificate Image or PDF (Optional)</label>
                   <div className="flex items-center gap-4">
-                    {(imagePreview || editingCert.imageUrl) && (
+                    {imageFile && (imageFile.type === 'application/pdf' || imageFile.name.toLowerCase().endsWith('.pdf')) ? (
+                      <div className="w-20 h-14 rounded shadow border border-primary/30 bg-primary/5 flex flex-col items-center justify-center text-primary shrink-0">
+                        <FileText size={18} />
+                        <span className="text-[9px] font-mono font-semibold mt-0.5">PDF→PNG</span>
+                      </div>
+                    ) : (imagePreview || editingCert.imageUrl) ? (
                       <img
                         src={imagePreview || resolveMediaUrl(editingCert.imageUrl)}
                         alt="Preview"
-                        className="w-20 h-14 object-cover rounded shadow border"
+                        className="w-20 h-14 object-contain rounded shadow border bg-muted/30 shrink-0"
                       />
-                    )}
+                    ) : null}
                     <label className="flex-1 cursor-pointer">
                       <div className="flex items-center justify-center gap-2 w-full px-4 py-3 border-2 border-dashed border-border/50 rounded-xl hover:bg-muted/30 transition-colors">
                         <Upload size={16} />
-                        <span className="text-sm font-medium">{imageFile ? imageFile.name : 'Upload new image'}</span>
+                        <span className="text-sm font-medium truncate">{imageFile ? imageFile.name : 'Upload image or PDF'}</span>
                       </div>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/*,application/pdf,.pdf"
                         className="hidden"
                         onChange={(e) => {
                           if (e.target.files?.[0]) setImageFile(e.target.files[0]);
