@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Save, Plus, Edit3, X, Layout, Trash2, LayoutGrid, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Save, Plus, Edit3, X, Layout, Trash2, LayoutGrid, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { SKILL_CATEGORIES } from '@/data/portfolioData';
 import { API_BASE_URL } from '@/config';
 import { ICON_MAP } from '@/lib/icons';
@@ -29,35 +29,59 @@ export function AdminArchitectureEditor({ onUnauthorized }: { onUnauthorized?: (
 
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const [editingHighlight, setEditingHighlight] = useState<any | null>(null);
   const [editingCompetency, setEditingCompetency] = useState<any | null>(null);
 
-  useEffect(() => {
-    const fetchArchitectureData = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/cms/architecture`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.exists && data.data) {
-            if (Array.isArray(data.data.highlights)) {
-              setHighlights(withStableIds(data.data.highlights, 'hl'));
-            }
-            if (Array.isArray(data.data.competencies)) {
-              setCompetencies(withStableIds(data.data.competencies, 'comp'));
-            }
-          }
-        }
-      } catch (e) {
-        console.error('Failed to load architecture data:', e);
-        setNotice({ type: 'err', text: 'Failed to load architecture data from database.' });
-      } finally {
-        setIsLoading(false);
+  const readErrorDetail = async (res: Response, fallback: string) => {
+    try {
+      const body = await res.json();
+      if (body?.detail) return String(body.detail);
+    } catch {
+      // Ignore non-JSON bodies
+    }
+    return fallback;
+  };
+
+  const fetchArchitectureData = useCallback(async () => {
+    setIsLoading(true);
+    setLoadFailed(false);
+    setNotice(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/cms/architecture`);
+      if (!res.ok) {
+        setLoadFailed(true);
+        setNotice({
+          type: 'err',
+          text: await readErrorDetail(res, `Failed to load architecture data (HTTP ${res.status}).`),
+        });
+        return;
       }
-    };
-    fetchArchitectureData();
+      const data = await res.json();
+      if (data.exists && data.data) {
+        if (Array.isArray(data.data.highlights)) {
+          setHighlights(withStableIds(data.data.highlights, 'hl'));
+        }
+        if (Array.isArray(data.data.competencies)) {
+          setCompetencies(withStableIds(data.data.competencies, 'comp'));
+        }
+      }
+      setHasUnsavedChanges(false);
+    } catch (e) {
+      console.error('Failed to load architecture data:', e);
+      setLoadFailed(true);
+      setNotice({ type: 'err', text: 'Failed to load architecture data from database.' });
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchArchitectureData();
+  }, [fetchArchitectureData]);
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -77,9 +101,13 @@ export function AdminArchitectureEditor({ onUnauthorized }: { onUnauthorized?: (
         return;
       }
       if (response.ok) {
+        setHasUnsavedChanges(false);
         setNotice({ type: 'ok', text: 'Architecture data saved to database!' });
       } else {
-        setNotice({ type: 'err', text: `Failed to save (HTTP ${response.status}).` });
+        setNotice({
+          type: 'err',
+          text: await readErrorDetail(response, `Failed to save (HTTP ${response.status}).`),
+        });
       }
     } catch {
       setNotice({ type: 'err', text: 'Network error while saving to database.' });
@@ -96,6 +124,8 @@ export function AdminArchitectureEditor({ onUnauthorized }: { onUnauthorized?: (
     } else {
       setHighlights((prev) => prev.map((h) => (h.id === editingHighlight.id ? editingHighlight : h)));
     }
+    setHasUnsavedChanges(true);
+    setNotice(null);
     setEditingHighlight(null);
   };
 
@@ -107,16 +137,22 @@ export function AdminArchitectureEditor({ onUnauthorized }: { onUnauthorized?: (
     } else {
       setCompetencies((prev) => prev.map((c) => (c.id === editingCompetency.id ? editingCompetency : c)));
     }
+    setHasUnsavedChanges(true);
+    setNotice(null);
     setEditingCompetency(null);
   };
 
   const deleteHighlight = (id: string) => {
     setHighlights((prev) => prev.filter((h) => h.id !== id));
+    setHasUnsavedChanges(true);
+    setNotice(null);
     setEditingHighlight(null);
   };
 
   const deleteCompetency = (id: string) => {
     setCompetencies((prev) => prev.filter((c) => c.id !== id));
+    setHasUnsavedChanges(true);
+    setNotice(null);
     setEditingCompetency(null);
   };
 
@@ -130,24 +166,50 @@ export function AdminArchitectureEditor({ onUnauthorized }: { onUnauthorized?: (
           </h2>
           <p className="text-muted-foreground mt-2">Click any component card to visually edit its content and arrays.</p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving || isLoading} className="rounded-xl shadow-md transition-all active:scale-95">
-          <Save size={16} className="mr-2" /> {isSaving ? 'Saving...' : 'Save to Database'}
+        <Button
+          onClick={handleSave}
+          disabled={isSaving || isLoading || loadFailed}
+          className={`rounded-xl shadow-md transition-all active:scale-95 ${hasUnsavedChanges ? 'ring-2 ring-amber-500/60' : ''}`}
+        >
+          {isSaving ? <Loader2 size={16} className="mr-2 animate-spin" /> : <Save size={16} className="mr-2" />}
+          {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Save Unsaved Changes' : 'Save to Database'}
         </Button>
       </div>
 
+      {hasUnsavedChanges && !notice && (
+        <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-sm flex items-center gap-2">
+          <AlertCircle size={16} className="shrink-0" />
+          <span>You have unsaved local changes — click <strong>Save Unsaved Changes</strong> to publish them to the database.</span>
+        </div>
+      )}
+
       {notice && (
         <div
-          className={`p-3 rounded-xl border text-sm flex items-center gap-2 ${
+          className={`p-3 rounded-xl border text-sm flex items-center justify-between gap-2 ${
             notice.type === 'ok'
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
               : 'border-destructive/40 bg-destructive/10 text-destructive'
           }`}
         >
-          {notice.type === 'ok' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-          <span>{notice.text}</span>
+          <div className="flex items-center gap-2">
+            {notice.type === 'ok' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+            <span>{notice.text}</span>
+          </div>
+          {loadFailed && (
+            <Button variant="outline" size="sm" onClick={fetchArchitectureData}>
+              Retry
+            </Button>
+          )}
         </div>
       )}
 
+      {isLoading ? (
+        <div className="p-16 text-center text-muted-foreground flex flex-col items-center gap-3">
+          <Loader2 className="animate-spin size-8 text-primary" />
+          <span className="text-sm">Loading architecture content…</span>
+        </div>
+      ) : (
+      <>
       <div className="space-y-4">
         <h3 className="font-heading font-bold text-xl uppercase tracking-wider text-muted-foreground border-b border-border/50 pb-2">
           Core Highlights (Bento Grid)
@@ -266,6 +328,8 @@ export function AdminArchitectureEditor({ onUnauthorized }: { onUnauthorized?: (
           </Card>
         </div>
       </div>
+      </>
+      )}
 
       {editingHighlight && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md p-4 overflow-y-auto">

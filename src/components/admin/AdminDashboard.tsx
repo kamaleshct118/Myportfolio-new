@@ -68,6 +68,16 @@ async function readSSEStream(
   return lastState;
 }
 
+async function readErrorDetail(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = await res.json();
+    if (body?.detail) return String(body.detail);
+  } catch {
+    // Ignore non-JSON error bodies
+  }
+  return fallback;
+}
+
 export function AdminDashboard({ onClose }: { onClose: () => void }) {
   const [adminToken, setAdminToken] = useState<string | null>(
     sessionStorage.getItem('admin_token')
@@ -77,11 +87,24 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const [projects, setProjects] = useState<any[]>([]);
-  const [resume, setResume] = useState<any>({ exists: false });
+  const [isLoadingProjects, setIsLoadingProjects] = useState(false);
+  const [projectsLoadError, setProjectsLoadError] = useState<string | null>(null);
+  const [deletingProjectId, setDeletingProjectId] = useState<number | null>(null);
+  const [projectSuccess, setProjectSuccess] = useState<string | null>(null);
+  const [projectError, setProjectError] = useState<string | null>(null);
 
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [processingState, setProcessingState] = useState<string | null>(null);
-  const [statusError, setStatusError] = useState<string | null>(null);
+  const [resume, setResume] = useState<any>({ exists: false });
+  const [isLoadingResume, setIsLoadingResume] = useState(false);
+  const [resumeLoadError, setResumeLoadError] = useState<string | null>(null);
+  const [isDeletingResume, setIsDeletingResume] = useState(false);
+
+  // Separate progress states so Project saves never leak onto the Resume tab
+  const [isSavingResume, setIsSavingResume] = useState(false);
+  const [resumeProcessingState, setResumeProcessingState] = useState<string | null>(null);
+  const [resumeStatusError, setResumeStatusError] = useState<string | null>(null);
+
+  const [isSavingProject, setIsSavingProject] = useState(false);
+  const [projectProcessingState, setProjectProcessingState] = useState<string | null>(null);
 
   const [resumeFile, setResumeFile] = useState<File | null>(null);
 
@@ -98,6 +121,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
   const [formImageFile, setFormImageFile] = useState<File | null>(null);
   const [formImagePreview, setFormImagePreview] = useState<string>('');
   const [formReadmeText, setFormReadmeText] = useState('');
+  const [isLoadingReadme, setIsLoadingReadme] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [isSuggestingTags, setIsSuggestingTags] = useState(false);
 
@@ -119,44 +143,58 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
   }, [formImageFile]);
 
   const fetchProjects = useCallback(async () => {
+    setIsLoadingProjects(true);
+    setProjectsLoadError(null);
     try {
       const res = await fetch(`${API_BASE_URL}/api/projects`);
-      if (res.ok) {
-        const data = await res.json();
-        const fetchedProjects = data.projects || [];
-
-        const savedOrder = localStorage.getItem('portfolio_project_order');
-        if (savedOrder) {
-          try {
-            const orderIds: string[] = JSON.parse(savedOrder);
-            fetchedProjects.sort((a: any, b: any) => {
-              const posA = orderIds.indexOf(a.id.toString());
-              const posB = orderIds.indexOf(b.id.toString());
-              if (posA === -1 && posB === -1) return 0;
-              if (posA === -1) return 1;
-              if (posB === -1) return -1;
-              return posA - posB;
-            });
-          } catch (e) {
-            console.error('Failed to parse project order', e);
-          }
-        }
-        setProjects(fetchedProjects);
+      if (!res.ok) {
+        setProjectsLoadError(await readErrorDetail(res, `Failed to load projects (HTTP ${res.status}).`));
+        return;
       }
+      const data = await res.json();
+      const fetchedProjects = data.projects || [];
+
+      const savedOrder = localStorage.getItem('portfolio_project_order');
+      if (savedOrder) {
+        try {
+          const orderIds: string[] = JSON.parse(savedOrder);
+          fetchedProjects.sort((a: any, b: any) => {
+            const posA = orderIds.indexOf(a.id.toString());
+            const posB = orderIds.indexOf(b.id.toString());
+            if (posA === -1 && posB === -1) return 0;
+            if (posA === -1) return 1;
+            if (posB === -1) return -1;
+            return posA - posB;
+          });
+        } catch (e) {
+          console.error('Failed to parse project order', e);
+        }
+      }
+      setProjects(fetchedProjects);
     } catch (e) {
       console.error(e);
+      setProjectsLoadError('Could not connect to the backend to load projects.');
+    } finally {
+      setIsLoadingProjects(false);
     }
   }, []);
 
   const fetchResume = useCallback(async () => {
+    setIsLoadingResume(true);
+    setResumeLoadError(null);
     try {
       const res = await fetch(`${API_BASE_URL}/api/resume`);
-      if (res.ok) {
-        const data = await res.json();
-        setResume(data);
+      if (!res.ok) {
+        setResumeLoadError(await readErrorDetail(res, `Failed to load resume (HTTP ${res.status}).`));
+        return;
       }
+      const data = await res.json();
+      setResume(data);
     } catch (e) {
       console.error(e);
+      setResumeLoadError('Could not connect to the backend to load resume status.');
+    } finally {
+      setIsLoadingResume(false);
     }
   }, []);
 
@@ -233,9 +271,9 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
   const handleSaveResume = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resumeFile) return;
-    setIsProcessing(true);
-    setStatusError(null);
-    setProcessingState('Uploading File');
+    setIsSavingResume(true);
+    setResumeStatusError(null);
+    setResumeProcessingState('Uploading File');
 
     const formData = new FormData();
     formData.append('file', resumeFile);
@@ -249,31 +287,35 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
         forceLogout();
         return;
       }
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        throw new Error(await readErrorDetail(response, `Failed to upload resume (HTTP ${response.status}).`));
+      }
 
       let sawError: string | null = null;
       await readSSEStream(response, (state) => {
-        setProcessingState(state);
+        setResumeProcessingState(state);
         if (state.startsWith('Error:')) sawError = state;
       });
 
       if (sawError) {
-        setStatusError(sawError);
+        setResumeStatusError(sawError);
       } else {
         await fetchResume();
         setResumeFile(null);
       }
     } catch (err: any) {
-      setProcessingState('Error');
-      setStatusError(err?.message || 'Failed to save resume.');
+      setResumeProcessingState('Error');
+      setResumeStatusError(err?.message || 'Failed to save resume.');
     } finally {
-      setIsProcessing(false);
+      setIsSavingResume(false);
     }
   };
 
   const handleDeleteResume = async () => {
+    if (isDeletingResume) return;
     if (!confirm('Are you sure you want to delete your resume?')) return;
-    setStatusError(null);
+    setIsDeletingResume(true);
+    setResumeStatusError(null);
     try {
       const res = await fetch(`${API_BASE_URL}/api/resume`, {
         method: 'DELETE',
@@ -285,12 +327,14 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
       }
       if (res.ok) {
         setResume({ exists: false });
-        setProcessingState(null);
+        setResumeProcessingState('Resume deleted.');
       } else {
-        setStatusError('Failed to delete resume.');
+        setResumeStatusError(await readErrorDetail(res, `Failed to delete resume (HTTP ${res.status}).`));
       }
-    } catch (e) {
-      setStatusError('Failed to delete resume: ' + e);
+    } catch (e: any) {
+      setResumeStatusError(e?.message || 'Failed to delete resume.');
+    } finally {
+      setIsDeletingResume(false);
     }
   };
 
@@ -303,15 +347,19 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
     setFormImageUrl('');
     setFormImageFile(null);
     setFormReadmeText('');
+    setIsLoadingReadme(false);
     setModalError(null);
   };
 
   const openAddProject = () => {
     resetProjectForm();
+    setProjectSuccess(null);
+    setProjectError(null);
     setShowProjectModal(true);
   };
 
   const closeProjectModal = () => {
+    if (isSavingProject) return;
     setShowProjectModal(false);
     resetProjectForm();
   };
@@ -369,10 +417,12 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
 
   const handleSaveProject = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formTitle.trim()) return;
-    setIsProcessing(true);
+    if (!formTitle.trim() || isLoadingReadme) return;
+    setIsSavingProject(true);
     setModalError(null);
-    setProcessingState('Uploading File');
+    setProjectSuccess(null);
+    setProjectError(null);
+    setProjectProcessingState('Uploading File');
 
     const formData = new FormData();
     formData.append('title', formTitle.trim());
@@ -395,12 +445,14 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
         forceLogout();
         return;
       }
-      if (!response.ok) throw new Error(`Save request rejected (HTTP ${response.status}).`);
+      if (!response.ok) {
+        throw new Error(await readErrorDetail(response, `Save request rejected (HTTP ${response.status}).`));
+      }
 
       let sawError: string | null = null;
       let completed = false;
       await readSSEStream(response, (state) => {
-        setProcessingState(state);
+        setProjectProcessingState(state);
         if (state === 'RAG Processing Complete') completed = true;
         if (state.startsWith('Error:')) sawError = state;
       });
@@ -409,21 +461,28 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
         // Keep modal open and preserve user inputs so nothing is lost
         setModalError(sawError);
       } else if (completed) {
+        const savedTitle = formTitle.trim();
         await fetchProjects();
-        closeProjectModal();
+        setProjectSuccess(`"${savedTitle}" saved and indexed successfully.`);
+        setShowProjectModal(false);
+        resetProjectForm();
       } else {
         setModalError('Stream ended unexpectedly before completion. Please verify your projects list.');
       }
     } catch (err: any) {
-      setProcessingState('Error');
+      setProjectProcessingState('Error');
       setModalError(err?.message || 'Failed to save project.');
     } finally {
-      setIsProcessing(false);
+      setIsSavingProject(false);
     }
   };
 
-  const handleDeleteProject = async (id: number) => {
-    if (!confirm('Delete this project?')) return;
+  const handleDeleteProject = async (id: number, title?: string) => {
+    if (deletingProjectId !== null) return;
+    if (!confirm(`Delete "${title || 'this project'}"?`)) return;
+    setDeletingProjectId(id);
+    setProjectError(null);
+    setProjectSuccess(null);
     try {
       const res = await fetch(`${API_BASE_URL}/api/projects/${id}`, {
         method: 'DELETE',
@@ -433,15 +492,23 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
         forceLogout();
         return;
       }
-      if (res.ok) fetchProjects();
-      else alert('Failed to delete project');
-    } catch {
-      alert('Failed to delete project');
+      if (res.ok) {
+        await fetchProjects();
+        setProjectSuccess(`Deleted "${title || 'project'}".`);
+      } else {
+        setProjectError(await readErrorDetail(res, `Failed to delete project (HTTP ${res.status}).`));
+      }
+    } catch (err: any) {
+      setProjectError(err?.message || 'Network error while deleting project.');
+    } finally {
+      setDeletingProjectId(null);
     }
   };
 
   const openEditProject = async (proj: any) => {
     resetProjectForm();
+    setProjectSuccess(null);
+    setProjectError(null);
     setEditingProject(proj);
     setFormTitle(proj.title || '');
     setFormTags(proj.tags?.join(', ') || '');
@@ -451,14 +518,22 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
     setFormImageUrl(proj.image_path || '');
     setShowProjectModal(true);
 
-    try {
-      if (proj.readme_url) {
+    if (proj.readme_url) {
+      setIsLoadingReadme(true);
+      try {
         const fetchUrl = resolveMediaUrl(proj.readme_url);
         const res = await fetch(fetchUrl);
-        if (res.ok) setFormReadmeText(await res.text());
+        if (res.ok) {
+          setFormReadmeText(await res.text());
+        } else {
+          setModalError(`Could not load existing README (HTTP ${res.status}). Paste it manually before replacing.`);
+        }
+      } catch (e) {
+        console.error('Failed to load existing README:', e);
+        setModalError('Failed to fetch existing README from storage. Paste it manually if you need to update it.');
+      } finally {
+        setIsLoadingReadme(false);
       }
-    } catch (e) {
-      console.error('Failed to load existing README:', e);
     }
   };
 
@@ -560,26 +635,29 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                 </div>
               </BlurFade>
 
-              {(isProcessing || processingState || statusError) && (
+              {(isSavingResume || resumeProcessingState || resumeStatusError) && (
                 <BlurFade delay={0.1}>
                   <div
                     className={`p-4 rounded-xl border flex items-center gap-3 shadow-sm ${
-                      statusError
+                      resumeStatusError
                         ? 'border-destructive/40 bg-destructive/10 text-destructive'
-                        : processingState === 'RAG Processing Complete'
+                        : resumeProcessingState === 'RAG Processing Complete' || resumeProcessingState === 'Resume deleted.'
                         ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
                         : 'border-primary/30 bg-primary/10 text-primary'
                     }`}
                   >
-                    {isProcessing ? (
+                    {isSavingResume ? (
                       <Loader2 size={18} className="animate-spin shrink-0" />
-                    ) : statusError ? (
+                    ) : resumeStatusError ? (
                       <AlertCircle size={18} className="shrink-0" />
                     ) : (
                       <CheckCircle2 size={18} className="shrink-0" />
                     )}
                     <span className="font-mono font-medium text-sm">
-                      {statusError || `System RAG Pipeline: ${processingState}`}
+                      {resumeStatusError ||
+                        (resumeProcessingState === 'Resume deleted.'
+                          ? 'Resume deleted and vector index cleared.'
+                          : `Resume RAG Pipeline: ${resumeProcessingState}`)}
                     </span>
                   </div>
                 </BlurFade>
@@ -595,14 +673,35 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="flex-1 flex flex-col justify-between">
-                      {resume.exists ? (
+                      {isLoadingResume ? (
+                        <div className="p-10 text-center text-muted-foreground flex flex-col items-center gap-3">
+                          <Loader2 className="animate-spin size-7 text-primary" />
+                          <span className="text-sm">Loading resume status…</span>
+                        </div>
+                      ) : resumeLoadError ? (
+                        <div className="p-6 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-sm flex flex-col items-center gap-3 text-center">
+                          <AlertCircle size={20} />
+                          <span>{resumeLoadError}</span>
+                          <Button variant="outline" size="sm" onClick={fetchResume}>
+                            Retry
+                          </Button>
+                        </div>
+                      ) : resume.exists ? (
                         <div className="space-y-4">
                           <div className="p-5 rounded-xl bg-background/80 border border-border shadow-inner text-sm text-muted-foreground">
                             <span className="font-bold text-foreground block mb-2 text-xs uppercase tracking-wider">AI Vector Summary:</span>
                             <p className="leading-relaxed">{resume.summary}</p>
                           </div>
-                          <Button onClick={handleDeleteResume} variant="destructive" className="w-full rounded-xl opacity-90 hover:opacity-100">
-                            <Trash2 size={16} className="mr-2" /> Clear Resume Context
+                          <Button onClick={handleDeleteResume} disabled={isDeletingResume || isSavingResume} variant="destructive" className="w-full rounded-xl opacity-90 hover:opacity-100">
+                            {isDeletingResume ? (
+                              <>
+                                <Loader2 size={16} className="mr-2 animate-spin" /> Deleting Resume…
+                              </>
+                            ) : (
+                              <>
+                                <Trash2 size={16} className="mr-2" /> Clear Resume Context
+                              </>
+                            )}
                           </Button>
                         </div>
                       ) : (
@@ -610,16 +709,23 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                           <div className="p-8 border-2 border-dashed border-border/50 bg-background rounded-xl text-center hover:border-primary/50 hover:bg-primary/5 shadow-sm transition-colors relative group">
                             <input
                               type="file"
+                              disabled={isSavingResume}
                               onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
                               accept=".pdf,.txt,.md"
-                              className="absolute inset-0 opacity-0 cursor-pointer"
+                              className="absolute inset-0 opacity-0 cursor-pointer disabled:cursor-not-allowed"
                             />
                             <Upload size={28} className="text-muted-foreground group-hover:text-primary mx-auto mb-3 transition-colors" />
                             <span className="text-sm font-medium text-foreground block">{resumeFile ? resumeFile.name : 'Select PDF/TXT/MD'}</span>
                             <span className="text-xs text-muted-foreground mt-1 block">Click or drag file to ingest</span>
                           </div>
-                          <Button type="submit" disabled={!resumeFile || isProcessing} className="w-full rounded-xl mt-auto">
-                            Ingest & Vectorize
+                          <Button type="submit" disabled={!resumeFile || isSavingResume} className="w-full rounded-xl mt-auto">
+                            {isSavingResume ? (
+                              <>
+                                <Loader2 size={16} className="mr-2 animate-spin" /> {resumeProcessingState || 'Processing…'}
+                              </>
+                            ) : (
+                              'Ingest & Vectorize'
+                            )}
                           </Button>
                         </form>
                       )}
@@ -649,6 +755,20 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                 </Button>
               </div>
 
+              {projectError && (
+                <div className="p-3 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-sm flex items-center gap-2">
+                  <AlertCircle size={16} className="shrink-0" />
+                  <span>{projectError}</span>
+                </div>
+              )}
+
+              {projectSuccess && !projectError && (
+                <div className="p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-500 text-sm flex items-center gap-2">
+                  <CheckCircle2 size={16} className="shrink-0" />
+                  <span>{projectSuccess}</span>
+                </div>
+              )}
+
               <Card className="skeuomorphism-card border-border shadow-md">
                 <CardHeader>
                   <CardTitle className="text-xl flex items-center gap-2">
@@ -657,7 +777,20 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {projects.length > 0 ? (
+                  {isLoadingProjects ? (
+                    <div className="p-10 text-center text-muted-foreground flex flex-col items-center gap-3">
+                      <Loader2 className="animate-spin size-7 text-primary" />
+                      <span className="text-sm">Loading indexed projects…</span>
+                    </div>
+                  ) : projectsLoadError ? (
+                    <div className="p-8 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-sm flex flex-col items-center gap-3 text-center">
+                      <AlertCircle size={22} />
+                      <span>{projectsLoadError}</span>
+                      <Button variant="outline" size="sm" onClick={fetchProjects}>
+                        Retry
+                      </Button>
+                    </div>
+                  ) : projects.length > 0 ? (
                     <Reorder.Group
                       axis="y"
                       values={projects}
@@ -670,6 +803,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                     >
                       {projects.map((proj: any) => {
                         const thumbUrl = resolveMediaUrl(proj.image_path);
+                        const isDeletingThis = deletingProjectId === proj.id;
                         return (
                           <Reorder.Item
                             key={proj.id}
@@ -697,11 +831,11 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                               </div>
                             </div>
                             <div className="flex gap-1.5 sm:gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity shrink-0">
-                              <Button variant="secondary" size="icon" onClick={() => openEditProject(proj)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9">
+                              <Button variant="secondary" size="icon" disabled={isDeletingThis} onClick={() => openEditProject(proj)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9">
                                 <Edit3 size={14} />
                               </Button>
-                              <Button variant="destructive" size="icon" onClick={() => handleDeleteProject(proj.id)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9 shadow-md">
-                                <Trash2 size={14} />
+                              <Button variant="destructive" size="icon" disabled={isDeletingThis} onClick={() => handleDeleteProject(proj.id, proj.title)} onPointerDown={(e) => e.stopPropagation()} className="rounded-lg h-8 w-8 sm:h-9 sm:w-9 shadow-md">
+                                {isDeletingThis ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                               </Button>
                             </div>
                           </Reorder.Item>
@@ -734,7 +868,7 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
               <CardTitle className="text-xl font-bold tracking-tight">
                 {editingProject ? 'Edit Project Index' : 'New Project Index'}
               </CardTitle>
-              <Button variant="ghost" size="icon" onClick={closeProjectModal} className="rounded-full text-muted-foreground hover:bg-muted -mr-2">
+              <Button variant="ghost" size="icon" disabled={isSavingProject} onClick={closeProjectModal} className="rounded-full text-muted-foreground hover:bg-muted -mr-2">
                 <X size={20} />
               </Button>
             </CardHeader>
@@ -847,22 +981,35 @@ export function AdminDashboard({ onClose }: { onClose: () => void }) {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold text-foreground">Architecture Context (README / Markdown)</label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-sm font-semibold text-foreground">Architecture Context (README / Markdown)</label>
+                    {isLoadingReadme && (
+                      <span className="text-xs text-primary flex items-center gap-1.5 font-mono">
+                        <Loader2 className="size-3 animate-spin" /> Loading existing README…
+                      </span>
+                    )}
+                  </div>
                   <textarea
                     required={!editingProject}
+                    disabled={isLoadingReadme}
                     value={formReadmeText}
                     onChange={(e) => setFormReadmeText(e.target.value)}
-                    placeholder="Paste the technical README here..."
-                    className="w-full h-64 px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all font-mono text-sm leading-relaxed resize-y"
+                    placeholder={isLoadingReadme ? 'Loading existing README from storage…' : 'Paste the technical README here...'}
+                    className="w-full h-64 px-4 py-3 rounded-xl bg-background border border-border/50 shadow-inner text-foreground outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all font-mono text-sm leading-relaxed resize-y disabled:opacity-60"
                   />
                 </div>
 
                 <div className="pt-2">
-                  <Button type="submit" disabled={isProcessing} className="w-full py-6 rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95">
-                    {isProcessing ? (
+                  <Button type="submit" disabled={isSavingProject || isLoadingReadme} className="w-full py-6 rounded-xl font-bold text-[15px] shadow-md transition-all active:scale-95">
+                    {isSavingProject ? (
                       <div className="flex items-center justify-center gap-2">
                         <Loader2 size={18} className="animate-spin" />
-                        <span>{processingState || 'Pipeline Running...'}</span>
+                        <span>{projectProcessingState || 'Pipeline Running...'}</span>
+                      </div>
+                    ) : isLoadingReadme ? (
+                      <div className="flex items-center justify-center gap-2">
+                        <Loader2 size={18} className="animate-spin" />
+                        <span>Loading README…</span>
                       </div>
                     ) : (
                       'Run Ingestion Pipeline & Save'

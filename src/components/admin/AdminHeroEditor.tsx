@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Save, LayoutTemplate, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Save, LayoutTemplate, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { API_BASE_URL } from '@/config';
 
 interface HeroStat {
@@ -33,51 +33,73 @@ export function AdminHeroEditor({ onUnauthorized }: { onUnauthorized?: () => voi
 
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
-  useEffect(() => {
-    const fetchHeroData = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/cms/hero_section`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.exists && data.data) {
-            if (data.data.summary) setSummary(data.data.summary);
-            if (data.data.quote) setQuote(data.data.quote);
-            if (data.data.heading) setHeading(data.data.heading);
-            if (data.data.rotatingWords) {
-              setRotatingWords(
-                Array.isArray(data.data.rotatingWords)
-                  ? data.data.rotatingWords.filter(Boolean).join(', ')
-                  : data.data.rotatingWords
-              );
-            }
-            if (Array.isArray(data.data.stats)) {
-              const liveCount =
-                typeof data.data.project_count === 'number' ? data.data.project_count : null;
-              setStats(
-                data.data.stats.map((s: HeroStat, idx: number) => {
-                  const locked = isProjectCountStat(s);
-                  return {
-                    ...s,
-                    id: s.id || (locked ? 'projects' : `stat-${idx}`),
-                    value: locked && liveCount !== null ? String(liveCount) : String(s.value ?? ''),
-                    lockedValue: locked,
-                  };
-                })
-              );
-            }
-          }
-        }
-      } catch (e) {
-        console.error('Failed to load hero data:', e);
-        setNotice({ type: 'err', text: 'Failed to load hero data from database.' });
-      } finally {
-        setIsLoading(false);
+  const readErrorDetail = async (res: Response, fallback: string) => {
+    try {
+      const body = await res.json();
+      if (body?.detail) return String(body.detail);
+    } catch {
+      // Ignore non-JSON bodies
+    }
+    return fallback;
+  };
+
+  const fetchHeroData = useCallback(async () => {
+    setIsLoading(true);
+    setLoadFailed(false);
+    setNotice(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/cms/hero_section`);
+      if (!res.ok) {
+        setLoadFailed(true);
+        setNotice({
+          type: 'err',
+          text: await readErrorDetail(res, `Failed to load hero section (HTTP ${res.status}).`),
+        });
+        return;
       }
-    };
-    fetchHeroData();
+      const data = await res.json();
+      if (data.exists && data.data) {
+        if (data.data.summary) setSummary(data.data.summary);
+        if (data.data.quote) setQuote(data.data.quote);
+        if (data.data.heading) setHeading(data.data.heading);
+        if (data.data.rotatingWords) {
+          setRotatingWords(
+            Array.isArray(data.data.rotatingWords)
+              ? data.data.rotatingWords.filter(Boolean).join(', ')
+              : data.data.rotatingWords
+          );
+        }
+        if (Array.isArray(data.data.stats)) {
+          const liveCount =
+            typeof data.data.project_count === 'number' ? data.data.project_count : null;
+          setStats(
+            data.data.stats.map((s: HeroStat, idx: number) => {
+              const locked = isProjectCountStat(s);
+              return {
+                ...s,
+                id: s.id || (locked ? 'projects' : `stat-${idx}`),
+                value: locked && liveCount !== null ? String(liveCount) : String(s.value ?? ''),
+                lockedValue: locked,
+              };
+            })
+          );
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load hero data:', e);
+      setLoadFailed(true);
+      setNotice({ type: 'err', text: 'Failed to load hero data from database.' });
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchHeroData();
+  }, [fetchHeroData]);
 
   const updateStat = (index: number, field: 'value' | 'label', newValue: string) => {
     setStats((prev) =>
@@ -116,7 +138,10 @@ export function AdminHeroEditor({ onUnauthorized }: { onUnauthorized?: () => voi
       if (response.ok) {
         setNotice({ type: 'ok', text: 'Hero section saved to database!' });
       } else {
-        setNotice({ type: 'err', text: `Failed to save (HTTP ${response.status}).` });
+        setNotice({
+          type: 'err',
+          text: await readErrorDetail(response, `Failed to save (HTTP ${response.status}).`),
+        });
       }
     } catch {
       setNotice({ type: 'err', text: 'Network error while saving to database.' });
@@ -137,24 +162,38 @@ export function AdminHeroEditor({ onUnauthorized }: { onUnauthorized?: () => voi
             Edit inline below. Engineering Projects count is always calculated live from the database.
           </p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving || isLoading} className="rounded-xl shadow-md transition-all active:scale-95">
-          <Save size={16} className="mr-2" /> {isSaving ? 'Saving...' : 'Save to Database'}
+        <Button onClick={handleSave} disabled={isSaving || isLoading || loadFailed} className="rounded-xl shadow-md transition-all active:scale-95">
+          {isSaving ? <Loader2 size={16} className="mr-2 animate-spin" /> : <Save size={16} className="mr-2" />}
+          {isSaving ? 'Saving...' : 'Save to Database'}
         </Button>
       </div>
 
       {notice && (
         <div
-          className={`p-3 rounded-xl border text-sm flex items-center gap-2 ${
+          className={`p-3 rounded-xl border text-sm flex items-center justify-between gap-2 ${
             notice.type === 'ok'
               ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-500'
               : 'border-destructive/40 bg-destructive/10 text-destructive'
           }`}
         >
-          {notice.type === 'ok' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-          <span>{notice.text}</span>
+          <div className="flex items-center gap-2">
+            {notice.type === 'ok' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+            <span>{notice.text}</span>
+          </div>
+          {loadFailed && (
+            <Button variant="outline" size="sm" onClick={fetchHeroData}>
+              Retry
+            </Button>
+          )}
         </div>
       )}
 
+      {isLoading ? (
+        <div className="p-16 text-center text-muted-foreground flex flex-col items-center gap-3">
+          <Loader2 className="animate-spin size-8 text-primary" />
+          <span className="text-sm">Loading hero content…</span>
+        </div>
+      ) : (
       <Card className="skeuomorphism-card border-border shadow-md">
         <CardHeader className="border-b border-border/30 bg-muted/20">
           <CardTitle className="text-sm uppercase tracking-widest text-muted-foreground">
@@ -247,6 +286,7 @@ export function AdminHeroEditor({ onUnauthorized }: { onUnauthorized?: () => voi
           </div>
         </CardContent>
       </Card>
+      )}
     </div>
   );
 }
